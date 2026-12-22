@@ -214,6 +214,21 @@
     lyrics: {
       label: "Letra sincronizada",
       desc: "Mostra na ilha a linha que está sendo cantada. O título, o artista e o álbum da faixa são buscados no LRCLIB (lrclib.net).",
+      place: {
+        label: "Onde mostrar a letra",
+        desc: "Ilha em repouso, player aberto ou os dois.",
+        both: "Ambos",
+        compact: "Em repouso",
+        expanded: "Aberto",
+      },
+      offset: {
+        label: "Tempo da letra",
+        desc: "Positivo mostra as linhas mais cedo; negativo, mais tarde. Útil com fones Bluetooth ou players que informam a posição com atraso.",
+      },
+      maxGap: {
+        label: "Diferença de duração aceita",
+        desc: "Quanto a letra pode ser mais longa ou mais curta que a faixa. Aumente se uma música que está no LRCLIB não mostra a letra; ela pode sair do tempo se as versões forem diferentes.",
+      },
     },
     video: {
       label: "Vídeo do YouTube na ilha",

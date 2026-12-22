@@ -10,31 +10,33 @@ import { Artwork } from "./components/Artwork";
 import { MusicAlert } from "./components/MusicAlert";
 import { MusicCompactLeft, MusicCompactRight } from "./components/MusicCompact";
 import { MusicPanel } from "./components/MusicPanel";
-import { SpotifySettings } from "./components/SpotifySettings";
+import { MusicSettings } from "./components/MusicSettings";
 import { useAccentColor } from "./hooks/useAccentColor";
 import { useLyrics } from "./hooks/useLyrics";
 import { useMusic } from "./hooks/useMusic";
-import { musicSettings } from "./settings";
+import { lyricsPlace, musicSettings } from "./settings";
 
 export const musicModule: IslandModule = {
 	id: "music",
 	title: "music.title",
 	settingsIcon: <MusicIcon size={15} />,
 	settings: Object.values(musicSettings),
-	SettingsSection: SpotifySettings,
+	SettingsSection: MusicSettings,
+	settingsSectionCards: true,
 	useView(): ModuleView {
 		const { music, active } = useMusic();
 		const accent = useAccentColor(music?.thumbnail);
 		const autoExpand = useSetting(musicSettings.autoExpand);
 		const showVisualizer = useSetting(musicSettings.visualizer);
 		const lines = useLyrics(music, useSetting(musicSettings.lyrics));
+		const place = useSetting(lyricsPlace);
 
 		return {
 			active,
 			priority: music?.playing ? 50 : 10,
 			icon: <Artwork src={music?.thumbnail} size={22} radius={11} />,
 			compact: music && {
-				left: <MusicCompactLeft music={music} lines={lines} />,
+				left: <MusicCompactLeft music={music} lines={place === "expanded" ? null : lines} />,
 				right: <MusicCompactRight music={music} accent={accent} showVisualizer={showVisualizer} />,
 				width: 340,
 			},
@@ -47,7 +49,14 @@ export const musicModule: IslandModule = {
 						opensOnHover: true,
 					}
 				: undefined,
-			expanded: <MusicPanel music={music} accent={accent} showVisualizer={showVisualizer} lines={lines} />,
+			expanded: (
+				<MusicPanel
+					music={music}
+					accent={accent}
+					showVisualizer={showVisualizer}
+					lines={place === "compact" ? null : lines}
+				/>
+			),
 			expandedSize: { width: 560, height: 176 },
 			activityKey: autoExpand && music?.playing ? `${music.title}|${music.artist}` : undefined,
 		};

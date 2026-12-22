@@ -232,6 +232,21 @@
     lyrics: {
       label: "Synced lyrics",
       desc: "Shows the line being sung in the island. The track's title, artist and album are looked up on LRCLIB (lrclib.net).",
+      place: {
+        label: "Where the lyrics show",
+        desc: "The resting island, the open player, or both.",
+        both: "Both",
+        compact: "Resting",
+        expanded: "Open",
+      },
+      offset: {
+        label: "Lyrics timing",
+        desc: "Positive shows the lines earlier, negative later. Useful with Bluetooth headphones or a player that reports its position late.",
+      },
+      maxGap: {
+        label: "Length difference accepted",
+        desc: "How much longer or shorter than the track the lyrics may be. Raise it if a song on LRCLIB doesn't show its lyrics; they may drift out of time if the versions differ.",
+      },
     },
     video: {
       label: "YouTube video in the island",

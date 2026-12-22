@@ -28,3 +28,33 @@ export const musicSettings = {
 		default: false,
 	},
 } satisfies Record<string, SettingDef>;
+
+/** Where the lyric line shows: the resting pill, the open player, or both. */
+export type LyricsPlace = "both" | "compact" | "expanded";
+
+/** Options of the synced lyrics, shown while they are on (`LyricsSettings.tsx`). */
+export const lyricsPlace: SettingDef<LyricsPlace> = {
+	key: "music.lyrics.place",
+	label: "music.lyrics.place.label",
+	description: "music.lyrics.place.desc",
+	default: "both",
+};
+
+/** How much earlier the lines show, in ms; negative is later. */
+export const lyricsOffset: SettingDef<number> = {
+	key: "music.lyrics.offsetMs",
+	label: "music.lyrics.offset.label",
+	description: "music.lyrics.offset.desc",
+	default: 0,
+};
+
+/**
+ * How far off the track's length (s) the lyrics found may be. The default is
+ * the same recording; more accepts another edit of it, which can drift.
+ */
+export const lyricsMaxGap: SettingDef<number> = {
+	key: "music.lyrics.maxGapS",
+	label: "music.lyrics.maxGap.label",
+	description: "music.lyrics.maxGap.desc",
+	default: 3,
+};
