@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "../../../core/cn";
+import { useSetting } from "../../../core/settings";
 import { type MusicState, useLivePosition } from "../hooks/useMusic";
 import { type LyricLine, lineAt } from "../lyrics";
+import { lyricsOffset } from "../settings";
 
-/** Lines show up this much early (ms): reading takes a moment. */
+/** Lines show up this much early (ms), before the user's own adjustment: reading takes a moment. */
 const LEAD_MS = 250;
 
 /**
@@ -24,7 +26,8 @@ export function CurrentLyric({
 	className?: string;
 }) {
 	const position = useLivePosition(lines ? music : undefined);
-	const index = lines ? lineAt(lines, position + LEAD_MS) : -1;
+	const offset = useSetting(lyricsOffset);
+	const index = lines ? lineAt(lines, position + LEAD_MS + offset) : -1;
 	const text = index >= 0 ? lines?.[index].text : "";
 	if (!text) return <>{fallback}</>;
 	return (
