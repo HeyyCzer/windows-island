@@ -1,10 +1,27 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { cn } from "../../core/cn";
+import { createAlertGuard } from "./alertGuard";
 
 /**
  * Building blocks of a one-line alert (`ModuleView.alert`): the two lines of
  * text and its buttons, so every module's alert reads the same.
  */
+
+const guard = createAlertGuard();
+
+/** The row around module `id`'s alert; drops the click that was meant for the alert before it. */
+export function AlertRow({ id, children }: { id: string; children: ReactNode }) {
+	const onClickCapture = (e: MouseEvent) => {
+		const now = Date.now();
+		if (guard.ignores(id, now)) e.stopPropagation();
+		else if ((e.target as Element).closest("button")) guard.answered(id, now);
+	};
+	return (
+		<div className="flex h-full items-center gap-3 px-3" onClickCapture={onClickCapture}>
+			{children}
+		</div>
+	);
+}
 
 /** A bold first line and a dim second one, both cut to one line. */
 export function AlertText({

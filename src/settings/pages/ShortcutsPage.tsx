@@ -3,7 +3,7 @@ import { Card } from "../../components/ui/card";
 import { useT } from "../../core/i18n";
 import { useAllModules } from "../../core/plugins/modules";
 import { isRunnable, pluginKey, pluginShortcutId, usePlugins } from "../../core/plugins/store";
-import { moduleShortcutId } from "../../core/shortcuts";
+import { moduleShortcutId, shortcutSetting } from "../../core/shortcuts";
 import { Lead, Title } from "../components/Heading";
 import { ShortcutRow } from "../components/ShortcutRow";
 
@@ -27,7 +27,14 @@ export function ShortcutsPage({ values }: { values: Record<string, unknown> }) {
 						hint={false}
 					/>,
 					...(module.shortcuts ?? []).map((id) => (
-						<ShortcutRow key={id} id={id} values={values} icon={module.settingsIcon} hint={false} />
+						<ShortcutRow
+							key={id}
+							id={id}
+							values={values}
+							label={t(shortcutSetting(id).label)}
+							icon={module.settingsIcon}
+							hint={false}
+						/>
 					)),
 				])}
 				{plugins.flatMap((plugin) =>

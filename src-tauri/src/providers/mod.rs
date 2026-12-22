@@ -10,21 +10,28 @@
 //!   3. add a matching frontend module in `src/modules/<name>/`.
 
 pub mod activities;
+pub mod alarm;
 pub mod antigravity;
 pub mod ask;
 pub mod calendar;
 pub mod claude;
 pub mod clipboard;
 pub mod codex;
+pub mod countdown;
 pub mod credentials;
 pub mod find;
+pub mod focus;
 pub mod github;
 pub mod monitor;
 pub mod music;
 pub mod notifications;
 pub mod process;
+pub mod reminders;
+pub mod saved;
 pub mod shelf;
 pub mod shortcuts;
+pub mod tasks;
+pub mod timer;
 pub mod weather;
 
 use std::sync::Arc;
@@ -53,6 +60,8 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         // First: the others push alerts into it.
         Arc::new(activities::ActivitiesProvider),
         Arc::new(music::MusicProvider::default()),
+        // Before notifications, which ask it whether to hold their alerts.
+        Arc::new(focus::FocusProvider),
         Arc::new(notifications::NotificationsProvider::default()),
         Arc::new(ask::AskProvider::default()),
         Arc::new(find::FindProvider::default()),
@@ -64,6 +73,9 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         Arc::new(github::GithubProvider::default()),
         Arc::new(monitor::MonitorProvider::default()),
         Arc::new(calendar::CalendarProvider::default()),
+        Arc::new(timer::TimerProvider::default()),
+        Arc::new(reminders::RemindersProvider::default()),
+        Arc::new(tasks::TasksProvider::default()),
         Arc::new(shortcuts::ShortcutsProvider::default()),
         Arc::new(weather::WeatherProvider::default()),
     ]

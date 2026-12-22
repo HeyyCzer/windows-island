@@ -1,5 +1,5 @@
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
-import { command, isTauri, useTauriEvent } from "./bridge";
+import { command, isTauri, useProvider, useTauriEvent } from "./bridge";
 import { usePluginEntries, usePluginModules } from "./plugins/modules";
 import { quietSettings, useQuietHours } from "./quietHours";
 import {
@@ -14,7 +14,7 @@ import {
 	type Values as Settings,
 	useSettings,
 } from "./settings";
-import type { IslandMode, IslandModule, ModuleEntry } from "./types";
+import type { IslandMode, IslandModule, ModuleEntry, ModuleView } from "./types";
 import { useCovered, useReveal } from "./useDock";
 import { useIslandHover } from "./useIslandHover";
 import { usePeek } from "./usePeek";
@@ -42,14 +42,16 @@ export function useIslandController(modules: IslandModule[]) {
 	const covered = useCovered();
 	const reveal = useReveal();
 
-	// Quiet hours: nothing opens the island by itself, except (when allowed) a request that blocks work.
-	const quiet = useQuietHours(settings);
+	// Quiet hours, or a focus session holding things back: nothing opens the island by itself, except what
+	// the user asked for (a timer ending) and, when allowed, a request that blocks work.
+	const quietHours = useQuietHours(settings);
+	const focusHolding = useFocusHolding();
+	const quiet = quietHours || focusHolding;
 	const allowBlocking = readSetting(settings, quietSettings.allowBlocking);
-	const mayInterrupt = (e: ModuleEntry) => !quiet || (allowBlocking && !!e.view.blocking);
 
 	// Required actions (such as a hydration reminder at zero) take precedence
 	// over ordinary attention requests when deciding which tab opens.
-	const forced = entries.find((e) => e.view.forceExpanded && mayInterrupt(e));
+	const forced = entries.find((e) => e.view.forceExpanded && mayInterrupt(e.view, quiet, allowBlocking));
 	const forcedId = forced?.module.id ?? null;
 	const attentionId = forcedId ?? entries.find((e) => e.view.attention)?.module.id ?? null;
 	const tabMemory = useTabMemory(attentionId);
@@ -185,6 +187,23 @@ export function useIslandController(modules: IslandModule[]) {
 	};
 }
 
+/** Whether `view` may open the island by itself right now (`quiet`: quiet hours or a focus session). */
+export function mayInterrupt(
+	view: Pick<ModuleView, "blocking" | "requested">,
+	quiet: boolean,
+	allowBlocking: boolean,
+): boolean {
+	return !quiet || !!view.requested || (allowBlocking && !!view.blocking);
+}
+
+/**
+ * A focus session is holding interruptions back (`src/modules/focus`). Its
+ * state only changes when something happens, not each second.
+ */
+function useFocusHolding() {
+	return useProvider<{ holding?: boolean }>("focus")?.holding === true;
+}
+
 /**
  * Every enabled module with its current view, in the order chosen in the
  * settings. The built-in registry is static, so calling each module's hook in
@@ -220,10 +239,10 @@ function useBusiest(entries: ModuleEntry[]) {
  * A peek that showed an alert ends with it: once the reminder is answered,
  * the full panel must not take its place for the rest of the peek.
  */
-function useEndPeekWithAlert(peekId: string | null, hasAlert: boolean, endPeek: () => void) {
+function useEndPeekWithAlert(peekId: string | null, hasAlert: boolean, endPeek: (id: string) => void) {
 	const had = useRef(false);
 	useEffect(() => {
-		if (had.current && !hasAlert && peekId) endPeek();
+		if (had.current && !hasAlert && peekId) endPeek(peekId);
 		had.current = hasAlert;
 	}, [peekId, hasAlert, endPeek]);
 }

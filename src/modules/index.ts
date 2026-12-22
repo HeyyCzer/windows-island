@@ -4,12 +4,16 @@ import { aiAgentsModule } from "./ai-agents";
 import { clipboardModule } from "./clipboard";
 import { clockModule } from "./clock";
 import { findModule } from "./find";
+import { focusModule } from "./focus";
 import { githubModule } from "./github";
 import { hydrationModule } from "./hydration";
 import { monitorModule } from "./monitor";
 import { musicModule } from "./music";
 import { notificationsModule } from "./notifications";
+import { remindersModule } from "./reminders";
 import { shelfModule } from "./shelf";
+import { tasksModule } from "./tasks";
+import { timerModule } from "./timer";
 import { weatherModule } from "./weather";
 
 /**
@@ -29,6 +33,10 @@ export const modules: IslandModule[] = [
 	shelfModule,
 	clipboardModule,
 	githubModule,
+	tasksModule,
+	remindersModule,
+	timerModule,
+	focusModule,
 	hydrationModule,
 	monitorModule,
 	weatherModule,

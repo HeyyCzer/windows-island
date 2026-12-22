@@ -1,8 +1,10 @@
 import { useMemo, useState, type WheelEvent } from "react";
-import { command } from "../../../core/bridge";
+import { command, useProvider } from "../../../core/bridge";
 import { cn } from "../../../core/cn";
 import { useLocale, useT } from "../../../core/i18n";
+import { moduleEnabled, useSetting } from "../../../core/settings";
 import { useNow } from "../../ai-agents/common/format";
+import { openByDay, TASKS_LIME, TASKS_PROVIDER, type TasksState, toDay } from "../../tasks/tasks";
 import { DAY_MS, dayDots, eventsOn, sameDay, startOfDay } from "../events";
 import type { CalEvent, CalendarState } from "../types";
 
@@ -41,11 +43,20 @@ function monthGrid(month: Date, firstDay: number): Date[] {
 	return Array.from({ length: 42 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), 1 - offset + i));
 }
 
+const tasksEnabled = moduleEnabled({ id: "tasks", title: "tasks.title" });
+
+/** Local date → open tasks due that day; none while the tasks module is off. */
+function useTaskDays(): Map<string, number> {
+	const on = useSetting(tasksEnabled);
+	const tasks = useProvider<TasksState>(TASKS_PROVIDER)?.items;
+	return useMemo(() => openByDay((on && tasks) || []), [on, tasks]);
+}
+
 const openLink = (url: string | null) => {
 	if (url?.startsWith("https://")) command("open_external", { url });
 };
 
-/** Clock, the focused day's events, and the month with a dot per calendar on busy days. */
+/** Clock, the focused day's events, and the month with a dot per calendar on busy days, plus one for tasks due. */
 export function ClockPanel({ calendar, highlight }: { calendar?: CalendarState; highlight?: string }) {
 	const t = useT();
 	const locale = useLocale();
@@ -58,6 +69,7 @@ export function ClockPanel({ calendar, highlight }: { calendar?: CalendarState; 
 	const calendars = calendar?.calendars;
 	const dots = useMemo(() => dayDots(events ?? [], calendars ?? []), [events, calendars]);
 	const colors = useMemo(() => new Map((calendars ?? []).map((c) => [c.key, c.color])), [calendars]);
+	const taskDays = useTaskDays();
 	const hasSources = !!calendars?.length;
 
 	const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(now);
@@ -212,23 +224,28 @@ export function ClockPanel({ calendar, highlight }: { calendar?: CalendarState; 
 							selected && sameDay(d, selected) && "text-text shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.5)]",
 							isToday && "bg-[#ff453a] font-[750] text-white hover:bg-[#ff453a]",
 						);
-						const marks = dots.get(d.toDateString());
+						const marks = dots.get(d.toDateString()) ?? [];
+						const tasksDue = taskDays.get(toDay(d)) ?? 0;
 						return (
 							<button
 								type="button"
 								key={d.toDateString()}
 								className={classes}
+								title={tasksDue ? t("tasks.dueOn", { n: tasksDue }) : undefined}
 								onClick={() => {
 									setSelected(isToday ? null : d);
 									if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
 								}}
 							>
 								{d.getDate()}
-								{marks && (
+								{(marks.length > 0 || tasksDue > 0) && (
 									<span className="pointer-events-none absolute inset-x-0 bottom-px flex justify-center gap-0.5">
 										{marks.map((c) => (
 											<i key={c} className="size-0.75 rounded-full" style={{ background: isToday ? "#fff" : c }} />
 										))}
+										{tasksDue > 0 && (
+											<i className="size-0.75 rounded-full" style={{ background: isToday ? "#fff" : TASKS_LIME }} />
+										)}
 									</span>
 								)}
 							</button>

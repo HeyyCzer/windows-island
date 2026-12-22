@@ -315,6 +315,62 @@
     },
   },
 
+  // Módulo Timer (as palavras dos botões também servem ao Foco)
+  timer: {
+    title: "Timer",
+    set: "Iniciar um timer",
+    // Field for a length that isn't in the list
+    custom: "Outra duração, em minutos",
+    minutesUnit: "min",
+    startCustom: "Iniciar",
+    // {name}: "Timer", "Foco" ou "Descanso"
+    paused: "{name} pausado",
+    pause: "Pausar",
+    resume: "Retomar",
+    stop: "Encerrar",
+    restart: "Reiniciar",
+    ok: "OK",
+    done: "Tempo esgotado",
+    doneDesc: "Seu timer de {time} terminou",
+    sound: {
+      label: "Som quando o tempo acabar",
+      desc: "Toca mesmo com a ilha escondida.",
+    },
+  },
+
+  // Módulo Foco
+  focus: {
+    title: "Foco",
+    break: "Descanso",
+    set: "Ou focar por",
+    start: "Focar {time}",
+    startBreak: "Descansar {time}",
+    holding: "Notificações em espera",
+    holdingCount: "Notificações em espera: {n}",
+    done: "Sessão de foco concluída",
+    doneDesc: "Que tal um descanso?",
+    heldOne: "1 notificação em espera",
+    heldMany: "{n} notificações em espera",
+    breakDone: "Fim do descanso",
+    breakDoneDesc: "Vamos focar de novo?",
+    minutes: {
+      label: "Duração do foco",
+      desc: "Quanto dura uma sessão ao clicar em Focar ou usar o atalho.",
+    },
+    breakMinutes: {
+      label: "Duração do descanso",
+      desc: "Quanto dura um descanso.",
+    },
+    hold: {
+      label: "Segurar notificações durante o foco",
+      desc: "As novas notificações vão direto para a lista, e nada abre a ilha sozinho. Seus timers e lembretes continuam aparecendo.",
+    },
+    sound: {
+      label: "Som ao terminar",
+      desc: "Quando uma sessão de foco ou um descanso termina. Toca mesmo com a ilha escondida.",
+    },
+  },
+
   hydration: {
     title: "Lembrete de hidratação",
     reminder: "Hora de se hidratar",
@@ -361,6 +417,80 @@
       label: "Tempo para adiar",
       desc: "Quanto tempo esperar após escolher Adiar.",
       action: "Adiar",
+    },
+  },
+
+  // Reminders module
+  reminders: {
+    title: "Lembretes",
+    placeholder: "Me lembre de…",
+    empty: "Nenhum lembrete",
+    add: "Adicionar lembrete",
+    edit: "Editar",
+    remove: "Excluir",
+    save: "Salvar",
+    cancel: "Cancelar",
+    done: "Feito",
+    // {n}: how many other reminders are waiting for an answer
+    more: "+{n}",
+    minutes: "{n} min",
+    date: "Data",
+    time: "Hora",
+    past: "Esse horário já passou. Escolha um mais tarde.",
+    badTime: "Preencha a data e a hora por completo.",
+    failed: "Não deu para salvar. Tente de novo.",
+    // Quick choices of when to be reminded
+    when: {
+      in10: "10 min",
+      in30: "30 min",
+      in60: "1 h",
+      tomorrow: "Amanhã 9:00",
+      custom: "Escolher hora",
+    },
+    snooze: {
+      label: "Tempo para adiar",
+      desc: "Quanto tempo esperar após escolher Adiar.",
+      action: "Adiar",
+      for: "Lembrar de novo em {n} min",
+    },
+    sound: {
+      label: "Tocar um som",
+      desc: "Toca um som na hora do lembrete, mesmo com a ilha escondida.",
+    },
+  },
+
+  // Tasks module
+  tasks: {
+    title: "Tarefas",
+    placeholder: "Adicionar uma tarefa…",
+    empty: "Nada para fazer",
+    add: "Adicionar tarefa",
+    edit: "Editar",
+    remove: "Excluir",
+    save: "Salvar",
+    cancel: "Cancelar",
+    completed: "Concluídas",
+    clearDone: "Limpar concluídas",
+    today: "Hoje",
+    tomorrow: "Amanhã",
+    nextWeek: "Semana que vem",
+    date: "Data de entrega",
+    clearDate: "Remover a data",
+    badDate: "Preencha a data por completo ou remova-a.",
+    failed: "Não deu para salvar. Tente de novo.",
+    // {date}: the day it was due
+    overdue: "Atrasada: {date}",
+    // Tooltip of a day in the clock's calendar
+    dueOn: "Tarefas para este dia: {n}",
+    priority: {
+      label: "Prioridade",
+      change: "Mudar a prioridade",
+      // {priority}: one of the names below
+      is: "Prioridade: {priority}",
+      none: "Nenhuma",
+      low: "Baixa",
+      medium: "Média",
+      high: "Alta",
     },
   },
 
@@ -762,6 +892,7 @@
     label: "Atalho de teclado",
     ask: "Abrir Pergunte ao Claude",
     find: "Abrir Procurar na tela",
+    focusToggle: "Iniciar, pausar ou retomar o foco",
     desc: "Funciona de qualquer lugar. Clique e pressione as novas teclas; Esc cancela.",
     press: "Pressione as teclas…",
     off: "Desligado",

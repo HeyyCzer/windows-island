@@ -67,6 +67,9 @@ pub fn run() {
                             providers::shortcuts::ShortcutTarget::Event(event) => {
                                 open_page(app, event)
                             }
+                            providers::shortcuts::ShortcutTarget::FocusToggle => {
+                                providers::focus::toggle_from_shortcut()
+                            }
                             providers::shortcuts::ShortcutTarget::Module(id) => {
                                 open_module(app, &id)
                             }

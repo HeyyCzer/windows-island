@@ -336,6 +336,66 @@
     },
   },
 
+  // Timer module (its button and panel words are shared with Focus)
+  timer: {
+    title: "Timer",
+    set: "Set a timer",
+    // Field for a length that isn't in the list
+    custom: "Another length, in minutes",
+    minutesUnit: "min",
+    startCustom: "Start",
+    // {name}: "Timer", "Focus" or "Break"
+    paused: "{name} paused",
+    pause: "Pause",
+    resume: "Resume",
+    stop: "Stop",
+    restart: "Restart",
+    ok: "OK",
+    done: "Time's up",
+    // {time}: the timer's length, e.g. "10 min"
+    doneDesc: "Your {time} timer ended",
+    sound: {
+      label: "Sound when time is up",
+      desc: "Plays even while the island is hidden.",
+    },
+  },
+
+  // Focus module
+  focus: {
+    title: "Focus",
+    break: "Break",
+    set: "Or focus for",
+    // {time}: e.g. "25 min"
+    start: "Focus {time}",
+    startBreak: "Break {time}",
+    holding: "Notifications are on hold",
+    // {n}: notifications held back so far
+    holdingCount: "Notifications on hold: {n}",
+    done: "Focus session done",
+    doneDesc: "Time for a break?",
+    // Notifications held back during the session
+    heldOne: "1 notification held",
+    heldMany: "{n} notifications held",
+    breakDone: "Break's over",
+    breakDoneDesc: "Ready to focus again?",
+    minutes: {
+      label: "Focus length",
+      desc: "How long a session lasts when you press Focus or use the shortcut.",
+    },
+    breakMinutes: {
+      label: "Break length",
+      desc: "How long a break lasts.",
+    },
+    hold: {
+      label: "Hold notifications while focusing",
+      desc: "New notifications go straight to the list, and nothing opens the island by itself. Your timers and reminders still show up.",
+    },
+    sound: {
+      label: "Sound at the end",
+      desc: "When a focus session or a break ends. Plays even while the island is hidden.",
+    },
+  },
+
   hydration: {
     title: "Hydration reminder",
     reminder: "Time to hydrate",
@@ -382,6 +442,80 @@
       label: "Snooze time",
       desc: "How long to wait after choosing Snooze.",
       action: "Snooze",
+    },
+  },
+
+  // Reminders module
+  reminders: {
+    title: "Reminders",
+    placeholder: "Remind me to…",
+    empty: "No reminders",
+    add: "Add reminder",
+    edit: "Edit",
+    remove: "Delete",
+    save: "Save",
+    cancel: "Cancel",
+    done: "Done",
+    // {n}: how many other reminders are waiting for an answer
+    more: "+{n} more",
+    minutes: "{n} min",
+    date: "Date",
+    time: "Time",
+    past: "That time has already passed. Pick a later one.",
+    badTime: "Fill in the whole date and time.",
+    failed: "Couldn't save that. Try again.",
+    // Quick choices of when to be reminded
+    when: {
+      in10: "10 min",
+      in30: "30 min",
+      in60: "1 h",
+      tomorrow: "Tomorrow 9:00",
+      custom: "Pick a time",
+    },
+    snooze: {
+      label: "Snooze time",
+      desc: "How long to wait after choosing Snooze.",
+      action: "Snooze",
+      for: "Remind me again in {n} min",
+    },
+    sound: {
+      label: "Play a sound",
+      desc: "Plays a sound when a reminder comes up, even with the island hidden.",
+    },
+  },
+
+  // Tasks module
+  tasks: {
+    title: "Tasks",
+    placeholder: "Add a task…",
+    empty: "Nothing to do",
+    add: "Add task",
+    edit: "Edit",
+    remove: "Delete",
+    save: "Save",
+    cancel: "Cancel",
+    completed: "Completed",
+    clearDone: "Clear completed",
+    today: "Today",
+    tomorrow: "Tomorrow",
+    nextWeek: "Next week",
+    date: "Due date",
+    clearDate: "Remove the date",
+    badDate: "Fill in the whole date, or remove it.",
+    failed: "Couldn't save that. Try again.",
+    // {date}: the day it was due
+    overdue: "Late: {date}",
+    // Tooltip of a day in the clock's calendar
+    dueOn: "Tasks due: {n}",
+    priority: {
+      label: "Priority",
+      change: "Change the priority",
+      // {priority}: one of the names below
+      is: "Priority: {priority}",
+      none: "None",
+      low: "Low",
+      medium: "Medium",
+      high: "High",
     },
   },
 
@@ -806,6 +940,7 @@
     label: "Keyboard shortcut",
     ask: "Open Ask Claude",
     find: "Open Find on screen",
+    focusToggle: "Start, pause or resume focus",
     desc: "Works from anywhere. Click and press the new keys; Esc cancels.",
     press: "Press the keys…",
     off: "Off",

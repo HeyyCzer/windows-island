@@ -3,6 +3,7 @@ import type { Appearance } from "../../core/appearance";
 import { cn } from "../../core/cn";
 import { type IslandController, LAUNCHER } from "../../core/useIslandController";
 import { IdleClock } from "../IdleClock";
+import { AlertRow } from "./alert";
 import type { Variant } from "./geometry";
 import { Launcher } from "./Launcher";
 import { PageDots } from "./PageDots";
@@ -31,7 +32,7 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 	if (mode === "alert" && focused?.view.alert) {
 		return {
 			key: `alert:${focused.module.id}`,
-			node: <div className="flex h-full items-center gap-3 px-3">{focused.view.alert.content}</div>,
+			node: <AlertRow id={focused.module.id}>{focused.view.alert.content}</AlertRow>,
 		};
 	}
 
