@@ -15,6 +15,7 @@ import {
 	useSettings,
 } from "./settings";
 import type { IslandMode, IslandModule, ModuleEntry, ModuleView } from "./types";
+import { mayTakeOver, useTyping } from "./typing";
 import { useCovered, useReveal } from "./useDock";
 import { useIslandHover } from "./useIslandHover";
 import { usePeek } from "./usePeek";
@@ -49,9 +50,16 @@ export function useIslandController(modules: IslandModule[]) {
 	const quiet = quietHours || focusHolding;
 	const allowBlocking = readSetting(settings, quietSettings.allowBlocking);
 
+	// Typing in a panel: it stays on screen, and other modules' alerts wait until the user is done.
+	const typing = useTyping();
+	const shownId = useRef<string | null>(null);
+	const typingIn = typing ? shownId.current : null;
+
 	// Required actions (such as a hydration reminder at zero) take precedence
 	// over ordinary attention requests when deciding which tab opens.
-	const forced = entries.find((e) => e.view.forceExpanded && mayInterrupt(e.view, quiet, allowBlocking));
+	const forced = entries.find(
+		(e) => e.view.forceExpanded && mayInterrupt(e.view, quiet, allowBlocking) && mayTakeOver(e.module.id, typingIn),
+	);
 	const forcedId = forced?.module.id ?? null;
 	const attentionId = forcedId ?? entries.find((e) => e.view.attention)?.module.id ?? null;
 	const tabMemory = useTabMemory(attentionId);
@@ -97,7 +105,8 @@ export function useIslandController(modules: IslandModule[]) {
 		forcedId ??
 		(mode === "peek" || mode === "alert"
 			? peekId
-			: (openTab ?? primary?.module.id ?? entries.find((e) => !e.view.hidden)?.module.id ?? null));
+			: (openTab ?? typingIn ?? primary?.module.id ?? entries.find((e) => !e.view.hidden)?.module.id ?? null));
+	shownId.current = focusedId;
 	const focused = entries.find((e) => e.module.id === focusedId);
 	// A page of another tab (see `ModuleView.partOf`) lights up that tab.
 	const host = focused?.view.partOf;

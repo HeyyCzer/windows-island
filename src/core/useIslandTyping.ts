@@ -14,6 +14,7 @@ import {
 } from "react";
 import { command } from "./bridge";
 import { useIsland } from "./island";
+import { isField } from "./typing";
 
 /** The window needs a moment to become the active one before an input can take the focus. */
 const FOCUS_DELAY_MS = 30;
@@ -21,10 +22,6 @@ const FOCUS_DELAY_MS = 30;
 const REFUSED_MS = 800;
 /** Lets the click that ended the typing go through before another window comes to the front. */
 const GIVE_BACK_MS = 250;
-
-/** Takes the keyboard: a text field, a date or a time. */
-const isField = (el: unknown): el is HTMLElement =>
-	el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.type !== "checkbox");
 
 export interface IslandTyping {
 	/** Spread on the element around every input of the panel (one hook per panel). */
