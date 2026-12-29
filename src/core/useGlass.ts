@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { PIXEL } from "../components/island/pixel";
 import { command, isTauri } from "./bridge";
-import type { GlassLevel } from "./settings";
+import type { GlassLevel, IslandStyle } from "./settings";
 
 /** The island's fill while the glass is on: dark enough to read, clear enough to see the blur. */
 const GLASS_TINT = "rgb(0 0 0 / 0.55)";
+/** The Pixel style's: a deep blue, like a game's night palette. */
+const PIXEL_TINT = "rgb(12 14 34 / 0.6)";
 
 /** Unchanged frames before the outline is measured less often. */
 const IDLE_AFTER = 10;
@@ -17,6 +20,9 @@ interface GlassShape {
 	radiusTop: number;
 	radiusBottom: number;
 	kind: Kind;
+	/** Pixel style: size of a step of the corners (0: smooth) and rows each corner takes. */
+	pixel: number;
+	pixelDepth: number;
 	/** `[a, b, c, d, e, f]` as in CSS `matrix()`: own px to window px. */
 	transform: number[];
 }
@@ -47,6 +53,8 @@ function measure(el: HTMLElement): GlassShape | undefined {
 		radiusTop: Number.parseFloat(style.borderTopLeftRadius) || 0,
 		radiusBottom: Number.parseFloat(style.borderBottomLeftRadius) || 0,
 		kind,
+		pixel: el.dataset.pixel ? PIXEL : 0,
+		pixelDepth: Number(el.dataset.pixel ?? 0),
 		transform: [a, b, c, d, o.left, o.top].map(round),
 	};
 }
@@ -76,7 +84,8 @@ export function useGlassSupported() {
  * while the island spins away). Measured every frame so the blur follows the
  * springs; only changes are sent.
  */
-export function useGlass(level: GlassLevel) {
+export function useGlass(level: GlassLevel, style: IslandStyle) {
+	const tint = style === "pixel" ? PIXEL_TINT : GLASS_TINT;
 	// Without the glass (Windows 10) the island stays solid, whatever is saved.
 	const enabled = useGlassSupported() && level !== "off";
 
@@ -87,7 +96,7 @@ export function useGlass(level: GlassLevel) {
 
 	useEffect(() => {
 		const root = document.documentElement.style;
-		if (enabled) root.setProperty("--island", GLASS_TINT);
+		if (enabled) root.setProperty("--island", tint);
 		if (!isTauri) return () => root.removeProperty("--island");
 
 		let raf = 0;
@@ -126,5 +135,5 @@ export function useGlass(level: GlassLevel) {
 			root.removeProperty("--island");
 			if (enabled) command("set_glass_shapes", { shapes: [] });
 		};
-	}, [enabled]);
+	}, [enabled, tint]);
 }

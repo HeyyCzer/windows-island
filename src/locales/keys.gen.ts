@@ -428,6 +428,8 @@ export type MessageKey =
 	| "appearance.style.dynamicDesc"
 	| "appearance.style.windows"
 	| "appearance.style.windowsDesc"
+	| "appearance.style.pixel"
+	| "appearance.style.pixelDesc"
 	| "appearance.windowsOnly"
 	| "appearance.taskbarStyle"
 	| "appearance.tabsPosition.label"

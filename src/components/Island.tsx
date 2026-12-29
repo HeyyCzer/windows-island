@@ -18,12 +18,13 @@
 
 import { motion } from "motion/react";
 import { useEffect, useMemo } from "react";
-import { useAppearance } from "../core/appearance";
+import { isFloating, useAppearance } from "../core/appearance";
 import { useTauriEvent } from "../core/bridge";
 import { cn } from "../core/cn";
 import { useSyncLocale } from "../core/i18n";
 import { type IslandApi, IslandContext } from "../core/island";
 import { setIslandControls } from "../core/plugins/host";
+import type { IslandStyle } from "../core/settings";
 import { ALERT_SIZE } from "../core/types";
 import { useDock } from "../core/useDock";
 import { useGlass } from "../core/useGlass";
@@ -33,11 +34,13 @@ import { useIslandDrag } from "../core/useIslandDrag";
 import { modules } from "../modules";
 import { openAsk, useAskEnabled } from "../modules/ask/store";
 import { requestFindFocus } from "../modules/find/store";
-import { AmbientBubbles, SecondaryBubble } from "./island/Bubbles";
+import { AmbientBubbles, BUBBLE_DEPTH, SecondaryBubble } from "./island/Bubbles";
 import { islandContent } from "./island/content";
 import { GlassProbes } from "./island/GlassProbes";
 import { ambientWidth, BUBBLE, BUBBLE_GAP, geometry, shiftY, variantOf } from "./island/geometry";
 import { launcherSize } from "./island/Launcher";
+import { PixelRim } from "./island/PixelFrame";
+import { type PixelDepth, pixelDepth } from "./island/pixel";
 import { Rim } from "./island/Rim";
 import { Surface } from "./island/Surface";
 import { useIslandFileDrop } from "./island/useIslandFileDrop";
@@ -46,15 +49,27 @@ import { PluginBackgrounds } from "./plugins/PluginBackgrounds";
 /** Elements inside an alert that handle a click themselves. */
 const INTERACTIVE = "button, a, input, textarea, select, [role=button]";
 
+/** Marks the page with the style, for the CSS that restyles what modules draw (see `styles.css`). */
+function useLook(style: IslandStyle) {
+	useEffect(() => {
+		document.documentElement.dataset.look = style;
+		return () => {
+			delete document.documentElement.dataset.look;
+		};
+	}, [style]);
+}
+
 export function Island() {
 	const ctl = useIslandController(modules);
 	const { mode, primary, secondary, focused } = ctl;
 	const look = useAppearance();
-	const windows = look.style === "windows";
+	const floating = isFloating(look.style);
+	const pixel = look.style === "pixel";
 	const dock = useDock();
 	const v = variantOf(look, dock);
 	useHitRects();
-	useGlass(look.glass);
+	useGlass(look.glass, look.style);
+	useLook(look.style);
 	useSyncLocale();
 	useIslandFileDrop(ctl);
 
@@ -110,10 +125,13 @@ export function Island() {
 	}, [ctl.expand, ctl.collapse]);
 
 	const content = islandContent(ctl, look, v);
-	const rim = windows ? <Rim look={look} /> : null;
+	const rimOf = (depth: PixelDepth) => {
+		if (pixel) return <PixelRim depth={depth} look={look} />;
+		return floating ? <Rim look={look} /> : null;
+	};
 	// In the taskbar the resting island blends in like one of its buttons.
 	const flat = v.docked && !raised;
-	const bubble = { transition: v.shellSpring, rim, flat, onOpen: ctl.expand };
+	const bubble = { transition: v.shellSpring, rim: rimOf(BUBBLE_DEPTH), pixel, flat, onOpen: ctl.expand };
 
 	return (
 		<IslandContext.Provider value={api}>
@@ -167,7 +185,7 @@ export function Island() {
 						}}
 					>
 						{/* Concave "ears" that blend the notch into the top edge of the screen. */}
-						{!windows && (
+						{!floating && (
 							<>
 								<motion.span
 									data-glass="earLeft"
@@ -197,12 +215,12 @@ export function Island() {
 							look={look}
 							transition={transition}
 							contentKey={content.key}
-							rim={rim}
+							rim={rimOf(pixelDepth(g.height))}
 						>
 							{content.node}
 						</Surface>
 
-						<AmbientBubbles entries={ctl.entries} visible={resting} shrunk={mode === "idle" && !windows} {...bubble} />
+						<AmbientBubbles entries={ctl.entries} visible={resting} shrunk={mode === "idle" && !floating} {...bubble} />
 						<SecondaryBubble entry={showSecondary ? secondary : undefined} {...bubble} />
 					</motion.div>
 				</motion.div>

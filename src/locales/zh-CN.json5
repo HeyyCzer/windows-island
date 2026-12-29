@@ -681,8 +681,10 @@
       dynamicDesc: "紧贴屏幕顶部边缘垂下，带有文字标签页。",
       windows: "Windows 灵动岛 (Windows Island)",
       windowsDesc: "悬浮胶囊形态，静止时显示时钟并带彩色光边，模块切换图标位置可调整。",
+      pixel: "像素",
+      pixelDesc: "独立游戏像素画风的悬浮胶囊，采用半透明玻璃质感。",
     },
-    windowsOnly: "仅在 Windows 灵动岛样式下可用。",
+    windowsOnly: "仅在悬浮样式（Windows 灵动岛和像素）下可用。",
     taskbarStyle: "停靠在任务栏时，灵动岛始终使用 Windows 灵动岛样式。",
     tabsPosition: {
       label: "模块切换图标位置",

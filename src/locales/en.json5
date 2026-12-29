@@ -689,8 +689,10 @@
       dynamicDesc: "Hangs from the top edge like a notch, tabs with names.",
       windows: "Windows Island",
       windowsDesc: "A floating pill with a clock at rest, a colored rim and configurable module switcher position.",
+      pixel: "Pixel",
+      pixelDesc: "The floating pill as indie-game pixel art, in translucent glass.",
     },
-    windowsOnly: "Available in the Windows Island style.",
+    windowsOnly: "Available in the floating styles (Windows Island and Pixel).",
     taskbarStyle: "In the taskbar the island always uses the Windows Island style.",
     tabsPosition: {
       label: "Module switcher position",

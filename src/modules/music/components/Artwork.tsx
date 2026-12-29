@@ -1,5 +1,6 @@
 import { MusicIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { usePixelArt } from "../../../core/usePixelArt";
 
 /** Album art that cross-fades (zoom + blur) whenever the track changes. */
 export function Artwork({
@@ -15,6 +16,7 @@ export function Artwork({
 	trackKey?: string;
 	glow?: string;
 }) {
+	const art = usePixelArt(src);
 	return (
 		<div
 			className="relative flex-none overflow-hidden bg-[#1c1c1f] transition-shadow duration-600 ease-[ease]"
@@ -33,7 +35,11 @@ export function Artwork({
 					animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
 					exit={{ opacity: 0 }}
 					transition={{ duration: 0.45, ease: [0.2, 0.9, 0.3, 1] }}
-					style={src ? { backgroundImage: `url("${src}")` } : undefined}
+					style={
+						art.src
+							? { backgroundImage: `url("${art.src}")`, imageRendering: art.pixelated ? "pixelated" : undefined }
+							: undefined
+					}
 				>
 					{!src && <MusicIcon size={size * 0.5} />}
 				</motion.div>

@@ -1,7 +1,8 @@
 import type { Transition } from "motion/react";
-import type { Appearance } from "../../core/appearance";
+import { type Appearance, isFloating } from "../../core/appearance";
 import { ALERT_SIZE, type IslandMode, type ModuleEntry } from "../../core/types";
 import type { Dock } from "../../core/useDock";
+import { snap } from "./pixel";
 
 export interface Geo {
 	width: number;
@@ -12,7 +13,7 @@ export interface Geo {
 	flush?: boolean;
 }
 
-/** Everything that differs between the two looks (see `IslandStyle`). */
+/** Everything that differs between the looks (see `IslandStyle`). */
 export interface Variant {
 	idle: Geo;
 	compact: Geo;
@@ -56,6 +57,16 @@ const WINDOWS: Variant = {
 	shellSpring: { type: "spring", stiffness: 380, damping: 29, mass: 0.9 },
 	expandSpring: { type: "spring", stiffness: 300, damping: 20, mass: 0.9 },
 };
+
+/** Pixel: the same floating pill, on a grid of whole pixels (corners: see `pixel.ts`). */
+const PIXEL_ART: Variant = {
+	...WINDOWS,
+	idle: { width: 144, height: 36, radius: 0, ear: 0 },
+	compact: { width: 268, height: 40, radius: 0, ear: 0 },
+	expanded: { width: 560, height: 192, radius: 0, ear: 0 },
+	tucked: { width: 96, height: 8, radius: 0, ear: 0 },
+};
+
 /** Windows Island at rest without the clock: just a thin line at the top edge, to show it's there. */
 const WINDOWS_BARE_IDLE: Geo = { width: 110, height: 5, radius: 2.5, ear: 0, flush: true };
 
@@ -92,8 +103,8 @@ export function variantOf(look: Appearance, dock?: Dock): Variant {
 }
 
 function baseVariant(look: Appearance, dock?: Dock): Variant {
-	if (look.style !== "windows") return DYNAMIC;
-	const windows = { ...WINDOWS, tabsAtBottom: look.tabsPosition === "bottom" };
+	if (!isFloating(look.style)) return DYNAMIC;
+	const windows = { ...(look.style === "pixel" ? PIXEL_ART : WINDOWS), tabsAtBottom: look.tabsPosition === "bottom" };
 	if (!dock?.taskbar) return windows;
 	// The compact island centered in the taskbar's band; it opens upward from there.
 	return {
@@ -122,8 +133,14 @@ export function shiftY(v: Variant, g: Geo, mode: IslandMode): number {
 	return 0;
 }
 
-/** The island's size and shape in a given mode. */
-export function geometry(
+/** The island's size and shape in a given mode; in the Pixel style, in whole pixels. */
+export function geometry(...args: Parameters<typeof modeGeometry>): Geo {
+	const g = modeGeometry(...args);
+	if (args[1].style !== "pixel") return g;
+	return { ...g, width: snap(g.width), height: Math.min(snap(g.height), MAX_HEIGHT), radius: 0 };
+}
+
+function modeGeometry(
 	v: Variant,
 	look: Appearance,
 	mode: IslandMode,
@@ -137,7 +154,7 @@ export function geometry(
 		case "swallowed":
 		case "idle":
 			if (v.docked) return v.idle;
-			return look.style === "windows" && !look.idleClock ? WINDOWS_BARE_IDLE : v.idle;
+			return isFloating(look.style) && !look.idleClock ? WINDOWS_BARE_IDLE : v.idle;
 		case "compact":
 			return { ...v.compact, width: primary?.view.compact?.width ?? v.compact.width };
 		case "alert": {
@@ -161,8 +178,8 @@ export function ambientWidth(count: number) {
 }
 
 /** CSS corner radii: the notch-like look hangs from the top, so only its bottom is round. */
-export function cornerRadius(g: Geo, windows: boolean) {
-	const top = windows ? g.radius : 0;
+export function cornerRadius(g: Geo, floating: boolean) {
+	const top = floating ? g.radius : 0;
 	return {
 		borderTopLeftRadius: top,
 		borderTopRightRadius: top,

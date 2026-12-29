@@ -1,6 +1,6 @@
 /**
- * Island look: the visual style (`dynamic` / `windows`) and, in the Windows
- * Island style, the colored rim around the black island.
+ * Island look: the visual style (`dynamic` / `windows` / `pixel`) and, in the
+ * floating ones, the colored rim around the black island.
  */
 
 import type { MessageKey } from "./i18n";
@@ -80,7 +80,7 @@ export function useAppearance(): Appearance {
 		thickness: Math.min(3, Math.max(1, Number(readSetting(s, appearanceSettings.thickness)) || 2)),
 		animate: readSetting(s, appearanceSettings.animate),
 		glow: readSetting(s, appearanceSettings.glow),
-		glass: glassLevel(readSetting(s, appearanceSettings.glass)),
+		glass: effectiveGlass(s),
 		idleClock: readSetting(s, appearanceSettings.idleClock),
 	};
 }
@@ -91,7 +91,17 @@ export function useAppearance(): Appearance {
  */
 export function effectiveStyle(s: Record<string, unknown>): IslandStyle {
 	if (readSetting(s, placementSettings.placement) === "taskbar") return "windows";
-	return readSetting(s, appearanceSettings.style) === "windows" ? "windows" : "dynamic";
+	const style = readSetting(s, appearanceSettings.style);
+	return style === "windows" || style === "pixel" ? style : "dynamic";
+}
+
+/** A pill floating below the edge, with a rim, rather than the notch hanging from it. */
+export const isFloating = (style: IslandStyle) => style !== "dynamic";
+
+/** The saved glass level. The Pixel style is made of glass, so there it starts on. */
+export function effectiveGlass(s: Record<string, unknown>): GlassLevel {
+	if (!(appearanceSettings.glass.key in s) && effectiveStyle(s) === "pixel") return "subtle";
+	return glassLevel(readSetting(s, appearanceSettings.glass));
 }
 
 /** Anything else stored (an older on/off value) falls back to off. */
@@ -103,6 +113,23 @@ export function glassLevel(value: unknown): GlassLevel {
 export function rimBackground(colors: string[]) {
 	if (!colors.length) return undefined;
 	const stops = colors.length === 1 ? [colors[0], colors[0]] : [...colors, colors[0]];
+	return `conic-gradient(from var(--rim-angle), ${stops.join(", ")})`;
+}
+
+/** Flat bands between two of the rim's colors, in the Pixel style. */
+const RIM_BANDS = 4;
+
+/** The rim's gradient as pixel art draws one: flat bands instead of a smooth blend. */
+export function pixelRimBackground(colors: string[]) {
+	if (!colors.length) return undefined;
+	const bands = colors.flatMap((color, i) => {
+		const next = colors[(i + 1) % colors.length];
+		return Array.from(
+			{ length: RIM_BANDS },
+			(_, band) => `color-mix(in oklab, ${next} ${(band * 100) / RIM_BANDS}%, ${color})`,
+		);
+	});
+	const stops = bands.map((c, i) => `${c} ${(i * 100) / bands.length}% ${((i + 1) * 100) / bands.length}%`);
 	return `conic-gradient(from var(--rim-angle), ${stops.join(", ")})`;
 }
 

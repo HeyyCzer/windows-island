@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Appearance } from "../../core/appearance";
+import { type Appearance, isFloating } from "../../core/appearance";
 import { cn } from "../../core/cn";
 import { type IslandController, LAUNCHER } from "../../core/useIslandController";
 import { IdleClock } from "../IdleClock";
@@ -14,7 +14,7 @@ import { Tabs } from "./Tabs";
  */
 export function islandContent(ctl: IslandController, look: Appearance, v: Variant): { key: string; node: ReactNode } {
 	const { mode, primary, focused } = ctl;
-	const windows = look.style === "windows";
+	const floating = isFloating(look.style);
 
 	if (mode === "compact" && primary?.view.compact) {
 		return {
@@ -45,7 +45,7 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 					entries={ctl.tabs}
 					current={ctl.barTab}
 					onSelect={ctl.setTab}
-					iconsOnly={windows}
+					iconsOnly={floating}
 					bottom={v.tabsAtBottom}
 					transition={v.shellSpring}
 					extra={ctl.launcher ? undefined : focused?.view.tabBarExtra}
@@ -85,7 +85,7 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 		};
 	}
 
-	if (windows && look.idleClock && (mode === "idle" || mode === "swallowed")) {
+	if (floating && look.idleClock && (mode === "idle" || mode === "swallowed")) {
 		return { key: "clock", node: <IdleClock /> };
 	}
 

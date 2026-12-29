@@ -29,6 +29,12 @@ pub struct GlassShape {
     pub radius_bottom: f64,
     #[serde(default)]
     pub kind: ShapeKind,
+    /// Pixel style: size of one step of the corners (0: smooth corners).
+    #[serde(default)]
+    pub pixel: f64,
+    /// Pixel style: rows each stepped corner takes (see [`pixel_insets`]).
+    #[serde(default)]
+    pub pixel_depth: u8,
     /// `[a, b, c, d, e, f]`, as in CSS `matrix()`: a local point (x, y) lands
     /// on (a·x + c·y + e, b·x + d·y + f).
     pub transform: [f64; 6],
@@ -53,6 +59,8 @@ pub struct PhysicalShape {
     pub radius_top: f32,
     pub radius_bottom: f32,
     pub kind: ShapeKind,
+    pub pixel: f32,
+    pub pixel_depth: u8,
     pub transform: [f32; 6],
 }
 
@@ -114,9 +122,52 @@ pub fn to_physical(shapes: &[GlassShape], scale: f64) -> Vec<PhysicalShape> {
                 radius_top: s.radius_top.clamp(0.0, max_r) as f32,
                 radius_bottom: s.radius_bottom.clamp(0.0, max_r) as f32,
                 kind: s.kind,
+                pixel: s.pixel.max(0.0) as f32,
+                pixel_depth: s.pixel_depth,
                 transform: s.transform.map(|v| (v * scale) as f32),
             }
         })
+        .collect()
+}
+
+/// How far each row of a stepped corner is inset, top row first, in steps.
+/// The same corners as `INSETS` in `src/components/island/pixel.ts`.
+pub fn pixel_insets(depth: u8) -> &'static [u8] {
+    match depth {
+        0 => &[],
+        1 => &[1],
+        2 | 3 => &[2, 1],
+        _ => &[4, 2, 1, 1],
+    }
+}
+
+/// The outline of a box with stepped corners, clockwise in its own px.
+pub fn pixel_outline(s: &PhysicalShape) -> Vec<(f32, f32)> {
+    let insets = pixel_insets(s.pixel_depth);
+    let depth = insets.len().max(1) as f32;
+    // While a spring is still smaller than its corners, the steps shrink.
+    let sx = s.pixel.min(s.width / (2.0 * depth));
+    let sy = s.pixel.min(s.height / (2.0 * depth));
+    // Top-left corner, from the left side up to the top.
+    let mut corner = Vec::new();
+    let mut x = 0;
+    for (row, &inset) in insets.iter().enumerate().rev() {
+        if inset != x {
+            let y = (row + 1) as f32 * sy;
+            corner.push((x as f32 * sx, y));
+            corner.push((inset as f32 * sx, y));
+            x = inset;
+        }
+    }
+    corner.push((x as f32 * sx, 0.0));
+    let (w, h) = (s.width, s.height);
+    let back = || corner.iter().rev();
+    corner
+        .iter()
+        .copied()
+        .chain(back().map(|&(x, y)| (w - x, y)))
+        .chain(corner.iter().map(|&(x, y)| (w - x, h - y)))
+        .chain(back().map(|&(x, y)| (x, h - y)))
         .collect()
 }
 
@@ -235,7 +286,9 @@ mod imp {
     use windows::core::{BOOL, GUID, HSTRING, Interface, PCWSTR, Ref, implement, w};
     use windows_numerics::{Matrix3x2, Vector2, Vector3};
 
-    use super::{GlassLevel, GlassShape, PhysicalShape, ShapeKind, sprite_bounds, to_physical};
+    use super::{
+        GlassLevel, GlassShape, PhysicalShape, ShapeKind, pixel_outline, sprite_bounds, to_physical,
+    };
     use crate::window::ISLAND_LABEL;
 
     /// The glass window (0 until created), readable from any thread.
@@ -570,6 +623,13 @@ mod imp {
         let (l, t, r, b) = (0.0, 0.0, s.width, s.height);
         unsafe {
             match s.kind {
+                ShapeKind::Rect if s.pixel > 0.0 => {
+                    let points = pixel_outline(s);
+                    sink.BeginFigure(v(points[0].0, points[0].1), D2D1_FIGURE_BEGIN_FILLED);
+                    for &(x, y) in &points[1..] {
+                        sink.AddLine(v(x, y));
+                    }
+                }
                 ShapeKind::Rect => {
                     let (rt, rb) = (s.radius_top, s.radius_bottom);
                     sink.BeginFigure(v(l + rt, t), D2D1_FIGURE_BEGIN_FILLED);
@@ -800,6 +860,8 @@ mod tests {
             radius_top: 0.0,
             radius_bottom: 0.0,
             kind: ShapeKind::Rect,
+            pixel: 0.0,
+            pixel_depth: 0,
             transform,
         }
     }
@@ -872,5 +934,26 @@ mod tests {
         let s: GlassShape =
             serde_json::from_str(r#"{"width":3,"height":4,"transform":[1,0,0,1,0,0]}"#).unwrap();
         assert_eq!(s.kind, ShapeKind::Rect);
+    }
+
+    #[test]
+    fn stepped_corners_only_turn_at_right_angles() {
+        let mut s = shape(200.0, 40.0, MOVED);
+        (s.pixel, s.pixel_depth) = (4.0, 4);
+        let points = pixel_outline(&to_physical(&[s], 1.0)[0]);
+        assert_eq!(points[0], (0.0, 16.0));
+        for (i, a) in points.iter().enumerate() {
+            let b = points[(i + 1) % points.len()];
+            assert!((a.0 == b.0) != (a.1 == b.1), "{a:?} -> {b:?}");
+        }
+    }
+
+    #[test]
+    fn steps_shrink_to_fit_a_thin_shape() {
+        let mut s = shape(100.0, 8.0, MOVED);
+        (s.pixel, s.pixel_depth) = (4.0, 4);
+        let points = pixel_outline(&to_physical(&[s], 1.0)[0]);
+        assert_eq!(points[0], (0.0, 4.0));
+        assert!(points.iter().all(|&(_, y)| (0.0..=8.0).contains(&y)));
     }
 }

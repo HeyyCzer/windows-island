@@ -649,8 +649,10 @@
       dynamicDesc: "Pendurada na borda de cima, como um notch, com abas nomeadas.",
       windows: "Windows Island",
       windowsDesc: "Uma pílula flutuante com relógio em repouso, borda colorida e posição dos módulos configurável.",
+      pixel: "Pixel",
+      pixelDesc: "A pílula flutuante em pixel art de jogo indie, feita de vidro translúcido.",
     },
-    windowsOnly: "Disponível no estilo Windows Island.",
+    windowsOnly: "Disponível nos estilos flutuantes (Windows Island e Pixel).",
     taskbarStyle: "Na barra de tarefas a ilha sempre usa o estilo Windows Island.",
     tabsPosition: {
       label: "Posição dos ícones de módulos",
