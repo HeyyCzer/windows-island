@@ -35,6 +35,11 @@ static ICONS: LazyLock<Mutex<HashMap<PathBuf, Option<String>>>> = LazyLock::new(
 /// Side of the icons handed to the UI: sharp in a 46 px badge at 200 %.
 const ICON_SIZE: u32 = 96;
 
+/// Runtimes that do an app's work in processes of their own (WhatsApp and
+/// Teams make their calls through WebView2): those count as the app that
+/// started them. Lowercase, no `.exe`.
+const HELPERS: &[&str] = &["msedgewebview2"];
+
 pub fn window_pid(hwnd: HWND) -> Option<u32> {
     let mut pid = 0u32;
     unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
@@ -124,6 +129,52 @@ fn file_description(path: &Path) -> Option<String> {
         let end = chars.iter().position(|&c| c == 0).unwrap_or(chars.len());
         Some(String::from_utf16_lossy(&chars[..end]).trim().to_string())
     }
+}
+
+/// The app a process works for, with its exe: the process itself, or for a
+/// helper runtime (see [`HELPERS`]) the closest ancestor that isn't one.
+pub fn owner(pid: u32) -> Option<(u32, PathBuf)> {
+    let path = exe_path(pid)?;
+    if !HELPERS.contains(&exe_stem(&path).as_str()) {
+        return Some((pid, path));
+    }
+    let parents = parents();
+    let mut current = pid;
+    // WebView2 nests a couple of levels (app → browser process → utility).
+    for _ in 0..8 {
+        let Some(parent) = parents.get(&current).copied().filter(|&p| p != 0) else {
+            break;
+        };
+        let Some(parent_path) = exe_path(parent) else {
+            break;
+        };
+        if !HELPERS.contains(&exe_stem(&parent_path).as_str()) {
+            return Some((parent, parent_path));
+        }
+        current = parent;
+    }
+    Some((pid, path))
+}
+
+/// Process id → its parent's, for every running process.
+fn parents() -> HashMap<u32, u32> {
+    let mut parents = HashMap::new();
+    unsafe {
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return parents;
+        };
+        let mut entry = PROCESSENTRY32W {
+            dwSize: size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        let mut more = Process32FirstW(snapshot, &mut entry).is_ok();
+        while more {
+            parents.insert(entry.th32ProcessID, entry.th32ParentProcessID);
+            more = Process32NextW(snapshot, &mut entry).is_ok();
+        }
+        let _ = CloseHandle(snapshot);
+    }
+    parents
 }
 
 /// The exe of a running process by its lowercase stem (`spotify`), if any.

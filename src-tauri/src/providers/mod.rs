@@ -13,6 +13,7 @@ pub mod activities;
 pub mod antigravity;
 pub mod ask;
 pub mod calendar;
+pub mod calls;
 pub mod claude;
 pub mod clipboard;
 pub mod codex;
@@ -53,6 +54,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         // First: the others push alerts into it.
         Arc::new(activities::ActivitiesProvider),
         Arc::new(music::MusicProvider::default()),
+        Arc::new(calls::CallsProvider::default()),
         Arc::new(notifications::NotificationsProvider::default()),
         Arc::new(ask::AskProvider::default()),
         Arc::new(find::FindProvider::default()),

@@ -9,6 +9,7 @@ import { activities } from "./activities";
 import { antigravity, claude, codex } from "./agents";
 import { ask } from "./ask";
 import { calendarMock } from "./calendar";
+import { calls } from "./calls";
 import { clipboard } from "./clipboard";
 import { startDemo } from "./demo";
 import { github } from "./github";
@@ -25,6 +26,7 @@ import { weather } from "./weather";
 export const mocks: Mock[] = [
 	system,
 	music,
+	calls,
 	claude.mock,
 	codex.mock,
 	antigravity,

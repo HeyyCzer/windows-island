@@ -925,6 +925,64 @@
     },
   },
 
+  // Calls module: apps using the microphone (src-tauri/src/providers/calls)
+  calls: {
+    title: "Calls",
+    // {app}: app name
+    open: "Open {app}",
+    mute: "Mute the microphone",
+    unmute: "Unmute the microphone",
+    muted: "Muted",
+    deafen: "Deafen",
+    undeafen: "Undeafen",
+    deafened: "Deafened",
+    // Under the mute button of a Discord call without Discord sync
+    discordHint: "This mutes the microphone in Windows, so Discord doesn't show you as muted. To use Discord's own mute, set up Discord sync in Settings → Modules → Calls.",
+    // Discord sync (src-tauri/src/providers/calls/discord.rs)
+    discord: {
+      title: "Discord sync",
+      desc: "Mute and deafen in the island and in Discord stay in sync, and the call shows your voice channel.",
+      how: "Discord only lets its own apps do this, so it takes an app of yours, once: create an application in the Developer Portal, add http://localhost under OAuth2 → Redirects, and paste its Client ID and Client Secret (both on the OAuth2 page) here.",
+      open: "Open the Developer Portal",
+      clientId: "Client ID",
+      clientSecret: "Client Secret",
+      save: "Save",
+      ready: "Click Connect, then Authorize in the window Discord shows.",
+      waiting: "Authorize the app in the Discord window…",
+      connected: "Connected: mute and deafen stay in sync with Discord.",
+      offline: "Authorized. It connects when Discord is open.",
+      revoked: "Discord no longer accepts this authorization. Connect again.",
+      connect: "Connect",
+      disconnect: "Disconnect",
+      remove: "Remove the saved app",
+      error: {
+        noClient: "Save your Discord app first.",
+        noDiscord: "Discord isn't open.",
+        denied: "The authorization was cancelled in Discord.",
+        invalidClient: "Discord doesn't accept this Client ID or secret.",
+        invalid: "That doesn't look like a Client ID and secret.",
+        unauthorized: "Discord no longer accepts this authorization. Connect again.",
+        network: "Couldn't reach Discord to finish the authorization.",
+        http: "Discord refused the authorization.",
+        timeout: "Discord didn't answer in time.",
+      },
+    },
+    // {app}: app name
+    ignore: "Not a call? Stop showing {app}",
+    none: "No app is using the microphone",
+    // {app}: app name; {duration}: like 1:02:13; {ago}: like "5 min ago"
+    last: "Last call: {app}, {duration} · {ago}",
+    peekOnStart: {
+      label: "Open when a call starts",
+      desc: "Briefly opens the island when an app starts using the microphone.",
+    },
+    ignored: {
+      title: "Ignored apps",
+      desc: "Apps hidden with the eye button in the panel. Apps that keep the microphone open all the time (NVIDIA Broadcast, OBS, Voicemeeter…) are always left out.",
+      remove: "Show again",
+    },
+  },
+
   // Find on screen module (src-tauri/src/providers/find)
   find: {
     title: "Find on screen",
