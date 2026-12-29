@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Appearance } from "../../core/appearance";
+import type { ModuleEntry } from "../../core/types";
 import { geometry, MAX_HEIGHT, shiftY, variantOf } from "./geometry";
 
 const look = { style: "dynamic" } as Appearance;
@@ -98,4 +99,15 @@ describe("alert", () => {
 			docked.expanded.radius,
 		);
 	});
+});
+
+test("a module's pill can be taller, except in the taskbar", () => {
+	const windows = { style: "windows", tabsPosition: "bottom", idleClock: true } as Appearance;
+	const docked = variantOf(windows, { taskbar: true, band: 48 });
+	const music = { view: { compact: { width: 400, height: 52 } } } as ModuleEntry;
+	const floating = geometry(variantOf(windows), windows, "compact", undefined, music);
+	expect(floating).toMatchObject({ width: 400, height: 52, radius: 26 });
+	expect(geometry(docked, windows, "compact", undefined, music).height).toBe(docked.compact.height);
+	const pixel = { ...windows, style: "pixel" } as Appearance;
+	expect(geometry(variantOf(pixel), pixel, "compact", undefined, music)).toMatchObject({ height: 52, radius: 0 });
 });

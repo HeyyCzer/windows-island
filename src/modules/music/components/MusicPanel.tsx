@@ -1,6 +1,7 @@
 import { MusicIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { Marquee } from "../../../components/Marquee";
+import { usePixelStyle } from "../../../core/appearance";
 import { useT } from "../../../core/i18n";
 import { useSetting } from "../../../core/settings";
 import { formatTime, type MusicState, musicAction, useLivePosition } from "../hooks/useMusic";
@@ -29,6 +30,7 @@ export function MusicPanel({
 }) {
 	const position = useLivePosition(music);
 	const t = useT();
+	const pixel = usePixelStyle();
 	const pinned = usePipOpen();
 	const videoEnabled = useSetting(musicSettings.video);
 	const mirror = useMirrorVideo(music?.youtubeId);
@@ -52,10 +54,10 @@ export function MusicPanel({
 	};
 
 	return (
-		<div className="flex h-full items-center gap-4.5" style={{ "--accent": accent } as React.CSSProperties}>
+		<div className="flex h-full items-center gap-4.5 pixel:gap-6" style={{ "--accent": accent } as React.CSSProperties}>
 			{video ? (
 				// YouTube in a browser: the video itself plays here (muted, in sync with the tab).
-				<div className="group/video relative h-28 w-50 flex-none overflow-hidden rounded-2xl bg-black">
+				<div className="group/video relative h-28 w-50 flex-none pixel:h-36 pixel:w-64 overflow-hidden rounded-2xl bg-black">
 					<YouTubeMirror videoId={video} positionMs={position} playing={music.playing} live={!music.durationMs} />
 					<button
 						type="button"
@@ -75,7 +77,7 @@ export function MusicPanel({
 					title={music.appName}
 					onClick={openPlayer}
 				>
-					<Artwork src={music.thumbnail} size={112} radius={20} trackKey={music.title} glow={accent} />
+					<Artwork src={music.thumbnail} size={pixel ? 168 : 112} radius={20} trackKey={music.title} glow={accent} />
 					{music.appIcon && !pinned && (
 						<span className="pointer-events-none absolute -right-1 -bottom-1 grid size-6.5 place-items-center rounded-[9px] bg-[#1c1c1f] shadow-[0_0_0_2.5px_#000]">
 							<img src={music.appIcon} alt="" draggable={false} className="size-4" />
@@ -96,7 +98,7 @@ export function MusicPanel({
 				</button>
 			)}
 
-			<div className="flex h-28 min-w-0 flex-1 flex-col justify-between">
+			<div className="flex h-28 pixel:h-42 min-w-0 flex-1 flex-col justify-between">
 				<div className="flex items-start gap-3">
 					<div className="min-w-0 flex-1">
 						<button
@@ -105,24 +107,35 @@ export function MusicPanel({
 							title={music.appName}
 							onClick={openPlayer}
 						>
-							<Marquee text={music.title} className="text-[17px]/[1.3] font-[650] tracking-[-0.01em]" />
+							<Marquee
+								text={music.title}
+								className="text-[17px]/[1.3] font-[650] tracking-[-0.01em] pixel:text-[24px]/[28px] pixel:tracking-normal"
+							/>
 						</button>
 						<CurrentLyric
 							music={music}
 							lines={lines}
-							fallback={<Marquee text={subtitle} className="text-[13.5px]/[1.35] text-text-dim" />}
-							className="text-[13.5px]/[1.35] font-medium text-text"
+							fallback={
+								<Marquee text={subtitle} className="text-[13.5px]/[1.35] text-text-dim pixel:text-[16px]/[22px]" />
+							}
+							className="text-[13.5px]/[1.35] font-medium text-text pixel:text-[16px]/[22px]"
 						/>
 					</div>
 					{showVisualizer && (
-						<Visualizer playing={music.playing} color={accent} height={30} barWidth={4.5} className="mt-1" />
+						<Visualizer
+							playing={music.playing}
+							color={accent}
+							height={pixel ? 44 : 30}
+							barWidth={pixel ? 8 : 4.5}
+							className="mt-1"
+						/>
 					)}
 				</div>
 
 				<div className="flex items-center gap-2.5">
-					<span className="min-w-9.5 text-[11px] text-text-faint">{formatTime(position)}</span>
+					<span className="min-w-9.5 text-[11px] text-text-faint pixel:text-[16px]">{formatTime(position)}</span>
 					<div
-						className="relative h-1.25 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/14 transition-[height] duration-200 ease-[ease] hover:h-2"
+						className="relative h-1.25 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/14 transition-[height] duration-200 ease-[ease] hover:h-2 pixel:pixel-groove pixel:h-3 pixel:hover:h-3"
 						onClick={(e) => {
 							if (!music.durationMs) return;
 							const r = e.currentTarget.getBoundingClientRect();
@@ -130,13 +143,13 @@ export function MusicPanel({
 						}}
 					>
 						<motion.div
-							className="absolute inset-0 origin-left rounded-[inherit] bg-[linear-gradient(90deg,color-mix(in_srgb,var(--accent)_70%,#fff),#fff)]"
+							className="absolute inset-0 origin-left rounded-[inherit] bg-[linear-gradient(90deg,color-mix(in_srgb,var(--accent)_70%,#fff),#fff)] pixel:pixel-fill"
 							initial={false}
 							animate={{ scaleX: Math.min(1, progress) }}
 							transition={{ type: "tween", ease: "linear", duration: 0.25 }}
 						/>
 					</div>
-					<span className="min-w-9.5 text-[11px] text-text-faint text-right">
+					<span className="min-w-9.5 text-[11px] text-text-faint text-right pixel:text-[16px]">
 						{music.durationMs ? `-${formatTime(music.durationMs - position)}` : "--:--"}
 					</span>
 				</div>

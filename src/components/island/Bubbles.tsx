@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
+import { cn } from "../../core/cn";
 import type { ModuleEntry } from "../../core/types";
 import { GlassProbes } from "./GlassProbes";
 import { PIXEL, pixelDepth, pixelShape } from "./pixel";
@@ -24,7 +25,12 @@ export function AmbientBubbles({
 	...bubble
 }: BubbleProps & { entries: ModuleEntry[]; visible: boolean; shrunk: boolean }) {
 	return (
-		<div className="pointer-events-none absolute top-0 right-[calc(100%+10px)] flex flex-row-reverse gap-2">
+		<div
+			className={cn(
+				"pointer-events-none absolute top-0 right-[calc(100%+10px)] flex flex-row-reverse gap-2",
+				bubble.pixel && "top-[clamp(0px,50%-20px,8px)]",
+			)}
+		>
 			<AnimatePresence>
 				{visible &&
 					entries
@@ -57,8 +63,10 @@ const bubble = tv({
 	variants: {
 		ambient: { true: "pointer-events-auto relative left-auto flex-none origin-top" },
 		flat: { true: "rounded-md bg-transparent shadow-none transition-[background-color] duration-200 hover:bg-white/8" },
-		pixel: { true: "size-10 rounded-none bg-transparent shadow-none" },
+		// A module's pill may be taller than the bubbles: they stay centered on it.
+		pixel: { true: "top-[clamp(0px,50%-20px,8px)] size-10 rounded-none bg-transparent shadow-none" },
 	},
+	compoundVariants: [{ ambient: true, pixel: true, class: "top-0" }],
 });
 
 /** Corner depth of a bubble in the Pixel style (10 pixels across). */

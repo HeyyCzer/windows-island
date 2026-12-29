@@ -156,7 +156,7 @@ function modeGeometry(
 			if (v.docked) return v.idle;
 			return isFloating(look.style) && !look.idleClock ? WINDOWS_BARE_IDLE : v.idle;
 		case "compact":
-			return { ...v.compact, width: primary?.view.compact?.width ?? v.compact.width };
+			return compactGeo(v, primary?.view.compact);
 		case "alert": {
 			// `bigSize` is the alert's own size here. A pill, except in the taskbar, which keeps its flyout corners.
 			const { width, height } = { ...ALERT_SIZE, ...bigSize };
@@ -170,6 +170,12 @@ function modeGeometry(
 			return { ...v.expanded, width: size.width, height: Math.min(size.height + extra, MAX_HEIGHT) };
 		}
 	}
+}
+
+function compactGeo(v: Variant, pill: ModuleEntry["view"]["compact"]): Geo {
+	const width = pill?.width ?? v.compact.width;
+	if (!pill?.height || v.docked) return { ...v.compact, width };
+	return { ...v.compact, width, height: pill.height, radius: pill.height / 2 };
 }
 
 /** Width taken by the ambient bubbles left of the island. */

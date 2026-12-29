@@ -4,6 +4,7 @@ import { MusicIcon } from "lucide-react";
  * media controls (browsers, Apple Music, VLC…). Everything music-related lives
  * in this folder; its backend counterpart is `src-tauri/src/providers/music/`.
  */
+import { usePixelStyle } from "../../core/appearance";
 import { useSetting } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
 import { Artwork } from "./components/Artwork";
@@ -16,6 +17,19 @@ import { useLyrics } from "./hooks/useLyrics";
 import { useMusic } from "./hooks/useMusic";
 import { musicSettings } from "./settings";
 
+/** Sizes of the pill, the new-track alert and the panel (px). */
+const SIZES = {
+	compact: { width: 340 },
+	alert: { width: 360, height: 58 },
+	expanded: { width: 560, height: 176 },
+};
+/** Roomier in the Pixel style, where the cover and the letters need whole pixels to read well. */
+const PIXEL_SIZES = {
+	compact: { width: 400, height: 52 },
+	alert: { width: 440, height: 80 },
+	expanded: { width: 640, height: 232 },
+};
+
 export const musicModule: IslandModule = {
 	id: "music",
 	title: "music.title",
@@ -24,6 +38,7 @@ export const musicModule: IslandModule = {
 	SettingsSection: SpotifySettings,
 	useView(): ModuleView {
 		const { music, active } = useMusic();
+		const sizes = usePixelStyle() ? PIXEL_SIZES : SIZES;
 		const accent = useAccentColor(music?.thumbnail);
 		const autoExpand = useSetting(musicSettings.autoExpand);
 		const showVisualizer = useSetting(musicSettings.visualizer);
@@ -36,19 +51,18 @@ export const musicModule: IslandModule = {
 			compact: music && {
 				left: <MusicCompactLeft music={music} lines={lines} />,
 				right: <MusicCompactRight music={music} accent={accent} showVisualizer={showVisualizer} />,
-				width: 340,
+				...sizes.compact,
 			},
 			// A new track peeks as a one-line alert; hovering the island still opens the full player.
 			alert: music?.available
 				? {
 						content: <MusicAlert music={music} accent={accent} showVisualizer={showVisualizer} />,
-						width: 360,
-						height: 58,
+						...sizes.alert,
 						opensOnHover: true,
 					}
 				: undefined,
 			expanded: <MusicPanel music={music} accent={accent} showVisualizer={showVisualizer} lines={lines} />,
-			expandedSize: { width: 560, height: 176 },
+			expandedSize: sizes.expanded,
 			activityKey: autoExpand && music?.playing ? `${music.title}|${music.artist}` : undefined,
 		};
 	},

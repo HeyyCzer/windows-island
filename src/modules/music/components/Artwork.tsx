@@ -1,6 +1,20 @@
 import { MusicIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { usePixelStyle } from "../../../core/appearance";
 import { usePixelArt } from "../../../core/usePixelArt";
+
+/** The Pixel style's frame: a dark outline and a hard shadow around the cover, a lit and a shaded edge on it. */
+function pixelFrame(size: number, glow?: string) {
+	const px = size > 48 ? 2 : 1;
+	return {
+		outside: [
+			`0 0 0 ${px}px rgb(0 0 0 / 0.6)`,
+			`0 ${px * 3}px 0 ${px}px rgb(0 0 0 / 0.35)`,
+			...(glow ? [`0 0 0 ${px * 3}px ${glow}40`] : []),
+		].join(", "),
+		inside: `inset ${px}px ${px}px 0 rgb(255 255 255 / 0.35), inset -${px}px -${px}px 0 rgb(0 0 0 / 0.4)`,
+	};
+}
 
 /** Album art that cross-fades (zoom + blur) whenever the track changes. */
 export function Artwork({
@@ -16,7 +30,8 @@ export function Artwork({
 	trackKey?: string;
 	glow?: string;
 }) {
-	const art = usePixelArt(src);
+	const art = usePixelArt(src, size);
+	const look = usePixelStyle() ? pixelFrame(size, glow) : undefined;
 	return (
 		<div
 			className="relative flex-none overflow-hidden bg-[#1c1c1f] transition-shadow duration-600 ease-[ease]"
@@ -24,7 +39,7 @@ export function Artwork({
 				width: size,
 				height: size,
 				borderRadius: radius,
-				boxShadow: glow ? `0 10px 40px -6px ${glow}88` : undefined,
+				boxShadow: look ? look.outside : glow ? `0 10px 40px -6px ${glow}88` : undefined,
 			}}
 		>
 			<AnimatePresence initial={false}>
@@ -44,6 +59,7 @@ export function Artwork({
 					{!src && <MusicIcon size={size * 0.5} />}
 				</motion.div>
 			</AnimatePresence>
+			{look && <span className="pointer-events-none absolute inset-0" style={{ boxShadow: look.inside }} />}
 		</div>
 	);
 }

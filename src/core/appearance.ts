@@ -68,6 +68,9 @@ export function borderColors(border: string, custom: string[]): string[] {
 	return BORDER_PRESETS.find((p) => p.id === border)?.colors ?? [];
 }
 
+/** Whether the island is drawn as pixel art, for modules that size things for it. */
+export const usePixelStyle = () => useAppearance().style === "pixel";
+
 export function useAppearance(): Appearance {
 	const s = useSettings();
 	const style = effectiveStyle(s);
