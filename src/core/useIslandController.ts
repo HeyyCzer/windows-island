@@ -1,5 +1,6 @@
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
 import { command, isTauri, useTauriEvent } from "./bridge";
+import { defaultTab } from "./defaultTab";
 import { usePluginEntries, usePluginModules } from "./plugins/modules";
 import { quietSettings, useQuietHours } from "./quietHours";
 import {
@@ -91,11 +92,11 @@ export function useIslandController(modules: IslandModule[]) {
 	// A remembered tab whose module was turned off meanwhile doesn't count.
 	const { tab } = tabMemory;
 	const openTab = tab === LAUNCHER || entries.some((e) => e.module.id === tab) ? tab : null;
-	const focusedId =
-		forcedId ??
-		(mode === "peek" || mode === "alert"
-			? peekId
-			: (openTab ?? primary?.module.id ?? entries.find((e) => !e.view.hidden)?.module.id ?? null));
+	const shownByDefault = useRef<string | null>(null);
+	const defaultId = defaultTab(entries, primary?.module.id, shownByDefault.current);
+	// Closed, or on a tab the user picked: the next default is the busiest module again.
+	shownByDefault.current = hover.open && !openTab ? defaultId : null;
+	const focusedId = forcedId ?? (mode === "peek" || mode === "alert" ? peekId : (openTab ?? defaultId));
 	const focused = entries.find((e) => e.module.id === focusedId);
 	// A page of another tab (see `ModuleView.partOf`) lights up that tab.
 	const host = focused?.view.partOf;

@@ -1,5 +1,5 @@
 import { MonitorIcon, MusicIcon } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "../../../core/cn";
 import { useT } from "../../../core/i18n";
 import { useIsland } from "../../../core/island";
@@ -53,6 +53,17 @@ function VolumeSlider({
 	const [local, setLocal] = useState<Volume | null>(null);
 	const holdTimer = useRef<number | undefined>(undefined);
 	useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+	// Taken off the screen mid-drag, it never hears the release: the island must not stay held open.
+	const dragging = useRef(false);
+	const { keepOpen } = island;
+	const hold = useCallback(
+		(on: boolean) => {
+			dragging.current = on;
+			keepOpen(on, "volume");
+		},
+		[keepOpen],
+	);
+	useEffect(() => () => void (dragging.current && hold(false)), [hold]);
 	const shown = local ?? volume;
 
 	const change = (next: Partial<Volume>) => {
@@ -102,13 +113,13 @@ function VolumeSlider({
 				onPointerDown={(e) => {
 					e.currentTarget.setPointerCapture(e.pointerId);
 					// The pointer may wander off the island mid-drag.
-					island.keepOpen(true, "volume");
+					hold(true);
 					slide(e);
 				}}
 				onPointerMove={(e) => {
 					if (e.currentTarget.hasPointerCapture(e.pointerId)) slide(e);
 				}}
-				onLostPointerCapture={() => island.keepOpen(false, "volume")}
+				onLostPointerCapture={() => hold(false)}
 				onKeyDown={(e) => {
 					const step = { ArrowRight: KEY_STEP, ArrowUp: KEY_STEP, ArrowLeft: -KEY_STEP, ArrowDown: -KEY_STEP }[e.key];
 					if (step === undefined) return;
