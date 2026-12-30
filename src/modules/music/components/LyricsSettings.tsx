@@ -3,17 +3,19 @@ import { Row } from "../../../components/ui/card";
 import { NumberField, Segmented } from "../../../components/ui/form";
 import { useT } from "../../../core/i18n";
 import { type SettingDef, setSetting, useSetting } from "../../../core/settings";
-import { type LyricsPlace, lyricsMaxGap, lyricsOffset, lyricsPlace } from "../settings";
+import { ToggleRow } from "../../../settings/components/Toggle";
+import { type LyricsPlace, lyricsMaxGap, lyricsOffset, lyricsPlace, lyricsSplit } from "../settings";
 
 /** The furthest the lines can be moved, either way (ms). */
 const MAX_OFFSET = 10_000;
 /** The largest length difference that can be accepted (s). */
 const MAX_GAP = 60;
 
-/** Where the lyric line shows, its timing, and how closely the lyrics must match the track. */
+/** Where the lyric line shows, what happens to a long one, its timing, and how closely the lyrics must match the track. */
 export function LyricsSettings() {
 	const t = useT();
 	const place = useSetting(lyricsPlace);
+	const split = useSetting(lyricsSplit);
 	return (
 		<>
 			<Row label={t("music.lyrics.place.label")} desc={t("music.lyrics.place.desc")}>
@@ -27,6 +29,7 @@ export function LyricsSettings() {
 					]}
 				/>
 			</Row>
+			<ToggleRow def={lyricsSplit} value={split} />
 			<NumberRow def={lyricsOffset} unit="ms" min={-MAX_OFFSET} max={MAX_OFFSET} step={100} />
 			<NumberRow def={lyricsMaxGap} unit="s" min={lyricsMaxGap.default} max={MAX_GAP} step={1} />
 		</>

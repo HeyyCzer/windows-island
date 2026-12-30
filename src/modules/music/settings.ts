@@ -40,6 +40,14 @@ export const lyricsPlace: SettingDef<LyricsPlace> = {
 	default: "both",
 };
 
+/** Shows a line that doesn't fit in parts, one after the other; off cuts it with an ellipsis. */
+export const lyricsSplit: SettingDef<boolean> = {
+	key: "music.lyrics.split",
+	label: "music.lyrics.split.label",
+	description: "music.lyrics.split.desc",
+	default: true,
+};
+
 /** How much earlier the lines show, in ms; negative is later. */
 export const lyricsOffset: SettingDef<number> = {
 	key: "music.lyrics.offsetMs",

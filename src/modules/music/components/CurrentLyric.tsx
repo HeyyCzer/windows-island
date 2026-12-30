@@ -5,16 +5,17 @@ import { useSetting } from "../../../core/settings";
 import { useLineParts } from "../hooks/useLineParts";
 import { type MusicState, useLivePosition } from "../hooks/useMusic";
 import { type LyricLine, lineAt, partAt } from "../lyrics";
-import { lyricsOffset } from "../settings";
+import { lyricsOffset, lyricsSplit } from "../settings";
 
 /** Lines show up this much early (ms), before the user's own adjustment: reading takes a moment. */
 const LEAD_MS = 250;
 
 /**
  * The lyric line being sung, sliding up as it changes. A line that doesn't
- * fit shows in parts, one after the other. Before the first line, in a break,
- * or without lyrics, `fallback` shows instead. Keeps its own clock, so the rest
- * of the island doesn't re-render with it.
+ * fit shows in parts, one after the other, or cut off if the user turned that
+ * off. Before the first line, in a break, or without lyrics, `fallback` shows
+ * instead. Keeps its own clock, so the rest of the island doesn't re-render
+ * with it.
  */
 export function CurrentLyric({
 	music,
@@ -34,7 +35,7 @@ export function CurrentLyric({
 	const line = index >= 0 ? lines?.[index] : undefined;
 	const text = line?.text ?? "";
 	const sizer = useRef<HTMLSpanElement>(null);
-	const parts = useLineParts(text, sizer);
+	const parts = useLineParts(text, sizer, useSetting(lyricsSplit));
 	if (!line || !text) return <>{fallback}</>;
 	const end = lines?.[index + 1]?.ms ?? Number.POSITIVE_INFINITY;
 	const part = partAt(parts, now - line.ms, end - line.ms);

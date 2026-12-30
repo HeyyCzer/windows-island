@@ -136,6 +136,8 @@ export type MessageKey =
 	| "music.lyrics.place.both"
 	| "music.lyrics.place.compact"
 	| "music.lyrics.place.expanded"
+	| "music.lyrics.split.label"
+	| "music.lyrics.split.desc"
 	| "music.lyrics.offset.label"
 	| "music.lyrics.offset.desc"
 	| "music.lyrics.maxGap.label"
