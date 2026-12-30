@@ -18,6 +18,7 @@ export interface CalEvent {
 	reminders: number[];
 }
 
+// biome-ignore format: one per line reads better
 export type CalendarErrorCode =
 	| "unauthorized"
 	| "notFound"

@@ -133,6 +133,7 @@ export interface CatalogSource {
 }
 
 /** See `Segment` in the SDK. */
+// biome-ignore format: one per line reads better
 export type Segment =
 	| string
 	| { text?: string; icon?: string; color?: string; bold?: boolean; mono?: boolean; dim?: boolean };
