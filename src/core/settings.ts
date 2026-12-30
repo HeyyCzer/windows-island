@@ -274,6 +274,10 @@ export const ISLAND_HIDDEN_KEY = "island.hidden";
  */
 export type IslandStyle = "dynamic" | "windows";
 
+/** Edge of the open island its module icons sit on. */
+export const TABS_POSITIONS = ["top", "bottom", "left", "right"] as const;
+export type TabsPosition = (typeof TABS_POSITIONS)[number];
+
 export const appearanceSettings = {
 	style: {
 		key: "appearance.style",
@@ -285,8 +289,8 @@ export const appearanceSettings = {
 		key: "appearance.tabsPosition",
 		label: "appearance.tabsPosition.label",
 		description: "appearance.tabsPosition.desc",
-		default: "bottom" as "top" | "bottom",
-	} as SettingDef<"top" | "bottom">,
+		default: "bottom" as TabsPosition,
+	} as SettingDef<TabsPosition>,
 	/** A preset id from `core/appearance.ts`, "none" (classic hairline) or "custom". */
 	border: {
 		key: "appearance.border",

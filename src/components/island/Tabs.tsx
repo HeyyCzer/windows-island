@@ -14,27 +14,49 @@ import { fitCount, MAX_VISIBLE_TABS, tabWindow } from "./tabWindow";
  * of it under a shorter fade: otherwise only a sliver of the icon is left, too
  * faint to see, and the spot reads as an empty (yet clickable) gap.
  */
-const EDGE = { text: { peek: 14, fade: 24 }, icons: { peek: 20, fade: 12 } };
+const EDGE = { text: { peek: 14, fade: 24 }, icons: { peek: 20, fade: 12 }, rail: { peek: 16, fade: 12 } };
 
-/** Fades the strip's clipped edges out, so the tabs never butt into the buttons beside them. */
-function edgeMask(left: boolean, right: boolean, fade: number) {
-	if (!left && !right) return undefined;
-	const from = left ? `transparent 0, #000 ${fade}px` : "#000 0";
-	const to = right ? `#000 calc(100% - ${fade}px), transparent 100%` : "#000 100%";
-	return `linear-gradient(to right, ${from}, ${to})`;
+/** What the strip measures along: a row's width or a column's height. */
+const ROW = {
+	offset: "offsetLeft",
+	size: "offsetWidth",
+	client: "clientWidth",
+	gap: "column-gap",
+	margin: "margin-left",
+	padding: ["padding-left", "padding-right"],
+	fadeTo: "right",
+} as const;
+const COLUMN = {
+	offset: "offsetTop",
+	size: "offsetHeight",
+	client: "clientHeight",
+	gap: "row-gap",
+	margin: "margin-top",
+	padding: ["padding-top", "padding-bottom"],
+	fadeTo: "bottom",
+} as const;
+type Axis = typeof ROW | typeof COLUMN;
+
+/** Fades the strip's clipped ends out, so the tabs never butt into the buttons beside them. */
+function edgeMask(axis: Axis, before: boolean, after: boolean, fade: number) {
+	if (!before && !after) return undefined;
+	const from = before ? `transparent 0, #000 ${fade}px` : "#000 0";
+	const to = after ? `#000 calc(100% - ${fade}px), transparent 100%` : "#000 100%";
+	return `linear-gradient(to ${axis.fadeTo}, ${from}, ${to})`;
 }
 
-/** A gap or margin in px; `auto` (the launcher pushed right) takes only leftover room, so it counts as 0. */
-function px(el: Element, prop: "column-gap" | "margin-left" | "padding-left" | "padding-right") {
+/** A gap or margin in px; `auto` (the launcher pushed to the end) takes only leftover room, so it counts as 0. */
+function px(el: Element, prop: Axis["gap" | "margin"] | Axis["padding"][number]) {
 	const value = el.computedStyleMap?.().get(prop);
 	return value instanceof CSSUnitValue ? value.value : 0;
 }
 
 /**
- * How many module tabs fit in the bar: its width, less the buttons beside the
- * strip (launcher, `extra`, gear; the pin sits in the padding). Null until laid out.
+ * How many module tabs fit in the bar: its length, less the buttons beside the
+ * strip (launcher, `extra`, gear; in a row the pin sits in the padding). Null until laid out.
  */
 function fitTabs(
+	axis: Axis,
 	base: HTMLElement | null,
 	clip: HTMLElement | null,
 	row: HTMLElement | null,
@@ -42,14 +64,14 @@ function fitTabs(
 	peek: number,
 ) {
 	if (!base || !clip || !row?.children.length) return null;
-	const gap = px(base, "column-gap");
-	let room = base.clientWidth - px(base, "padding-left") - px(base, "padding-right");
+	const gap = px(base, axis.gap);
+	let room = base[axis.client] - px(base, axis.padding[0]) - px(base, axis.padding[1]);
 	for (const el of base.children) {
 		if (el === clip || !(el instanceof HTMLElement) || getComputedStyle(el).position === "absolute") continue;
-		room -= el.offsetWidth + px(el, "margin-left") + gap;
+		room -= el[axis.size] + px(el, axis.margin) + gap;
 	}
-	const widths = [...row.children].map((el) => (el as HTMLElement).offsetWidth);
-	return fitCount(room, Math.max(...widths), Math.min(...widths), px(row, "column-gap"), peek, total);
+	const sizes = [...row.children].map((el) => (el as HTMLElement)[axis.size]);
+	return fitCount(room, Math.max(...sizes), Math.min(...sizes), px(row, axis.gap), peek, total);
 }
 
 const tabs = tv({
@@ -85,12 +107,26 @@ const tabs = tv({
 		bottom: {
 			true: { base: "m-0 mt-2 justify-center px-9.5", extra: "ml-1.5", gear: "ml-1.5" },
 		},
+		/**
+		 * A column beside the content: the tabs on top, the buttons at its foot.
+		 * As tall as the island whatever it shows, or `fitTabs` would chase its own result.
+		 */
+		rail: {
+			true: {
+				base: "m-0 h-full w-8 flex-none flex-col items-center p-0",
+				clip: "min-h-0",
+				row: "flex-col",
+				extra: "ml-0 flex-col",
+				pin: "static translate-y-0",
+			},
+		},
 	},
 	compoundVariants: [
 		{ iconsOnly: true, active: true, class: { tab: "opacity-100" } },
 		{ iconsOnly: true, launcher: true, class: { tab: "w-8 [--tab-accent:#fff]" } },
 		/** Centered at the bottom, the launcher sits with the tabs; on top it stays pushed right. */
 		{ iconsOnly: true, launcher: true, bottom: true, class: { tab: "ml-1.5" } },
+		{ rail: true, launcher: true, class: { tab: "mt-auto ml-0" } },
 	],
 });
 
@@ -100,6 +136,7 @@ export function Tabs({
 	onSelect,
 	iconsOnly,
 	bottom,
+	rail = false,
 	transition,
 	extra,
 	pinned,
@@ -111,16 +148,19 @@ export function Tabs({
 	iconsOnly: boolean;
 	/** Below the content (Windows Island): centered. */
 	bottom: boolean;
+	/** A column beside the content. */
+	rail?: boolean;
 	transition: Transition;
 	/** The open module's `tabBarExtra`, shown next to the gear. */
 	extra?: ReactNode;
-	/** Kept open whatever the pointer does; the pin button sits at the far right. */
+	/** Kept open whatever the pointer does; the pin button sits at the far end. */
 	pinned: boolean;
 	onPin: (pinned: boolean) => void;
 }) {
 	const t = useT();
-	const s = tabs({ iconsOnly, bottom });
-	const edge = iconsOnly ? EDGE.icons : EDGE.text;
+	const s = tabs({ iconsOnly, bottom, rail });
+	const axis = rail ? COLUMN : ROW;
+	const edge = rail ? EDGE.rail : iconsOnly ? EDGE.icons : EDGE.text;
 	const pill = <motion.span layoutId="tab-pill" className={s.pill()} transition={transition} />;
 
 	// As many tabs as the bar has room for (see `fitTabs`); a guess until it's measured.
@@ -138,56 +178,61 @@ export function Tabs({
 	}, []);
 	// Every render: the room shifts with the open module's `extra`, the widths with the selection.
 	useLayoutEffect(() => {
-		const fit = fitTabs(baseRef.current, clipRef.current, rowRef.current, entries.length, edge.peek);
+		const fit = fitTabs(axis, baseRef.current, clipRef.current, rowRef.current, entries.length, edge.peek);
 		if (fit !== null) setSize(fit);
 	});
 
 	// Too many modules: show a window of them that slides along with the selection.
 	const selectedIndex = entries.findIndex((e) => e.module.id === current);
-	const [win, setWin] = useState(() => ({ start: tabWindow(0, entries.length, selectedIndex, size), current }));
-	const start = tabWindow(win.start, entries.length, win.current === current ? -1 : selectedIndex, size);
-	if (start !== win.start || win.current !== current) setWin({ start, current });
+	const [win, setWin] = useState(() => ({ start: tabWindow(0, entries.length, selectedIndex, size), current, size }));
+	// Once measured, fewer tabs may fit than first guessed: bring the selection back into view then too.
+	const settled = win.current === current && win.size === size;
+	const start = tabWindow(win.start, entries.length, settled ? -1 : selectedIndex, size);
+	if (start !== win.start || !settled) setWin({ start, current, size });
 	const end = Math.min(start + size, entries.length);
-	const hiddenLeft = start > 0;
-	const hiddenRight = end < entries.length;
+	const hiddenBefore = start > 0;
+	const hiddenAfter = end < entries.length;
 
 	// Where the window sits in the row, measured: the open tab is wider (its name shows).
-	const [frame, setFrame] = useState<{ left: number; width: number } | null>(null);
+	const [frame, setFrame] = useState<{ start: number; length: number } | null>(null);
 	useLayoutEffect(() => {
 		const items = rowRef.current?.children;
 		const first = items?.[start] as HTMLElement | undefined;
 		const last = items?.[end - 1] as HTMLElement | undefined;
 		if (!first || !last) return setFrame(null);
-		const left = hiddenLeft ? first.offsetLeft - edge.peek : 0;
-		const width = last.offsetLeft + last.offsetWidth + (hiddenRight ? edge.peek : 0) - left;
-		setFrame((f) => (f?.left === left && f.width === width ? f : { left, width }));
+		const from = hiddenBefore ? first[axis.offset] - edge.peek : 0;
+		const length = last[axis.offset] + last[axis.size] + (hiddenAfter ? edge.peek : 0) - from;
+		setFrame((f) => (f?.start === from && f.length === length ? f : { start: from, length }));
 	});
 
-	// Squeezed by the buttons beside it (a wide `extra`, a narrow island): clip and fade the right edge too.
+	// Squeezed by the buttons beside it (a wide `extra`, a narrow island): clip and fade the far end too.
 	const [squeezed, setSqueezed] = useState(false);
-	const target = frame?.width;
+	const target = frame?.length;
 	useEffect(() => {
 		const clip = clipRef.current;
 		if (!clip || target === undefined) return;
-		const check = () => setSqueezed(clip.clientWidth + 0.5 < target);
+		const check = () => setSqueezed(clip[axis.client] + 0.5 < target);
 		check();
 		const observer = new ResizeObserver(check);
 		observer.observe(clip);
 		return () => observer.disconnect();
-	}, [target]);
+	}, [target, axis]);
 
 	return (
 		<div ref={baseRef} className={s.base()}>
 			<div
 				ref={clipRef}
 				className={s.clip()}
-				style={{ width: frame?.width, maskImage: edgeMask(hiddenLeft, hiddenRight || squeezed, edge.fade) }}
+				style={{
+					[rail ? "height" : "width"]: frame?.length,
+					maskImage: edgeMask(axis, hiddenBefore, hiddenAfter || squeezed, edge.fade),
+				}}
 			>
 				<motion.div
 					ref={rowRef}
 					className={s.row()}
 					initial={false}
-					animate={{ x: -(frame?.left ?? 0) }}
+					animate={rail ? { x: 0, y: -(frame?.start ?? 0) } : { x: -(frame?.start ?? 0), y: 0 }}
 					transition={transition}
 				>
 					{entries.map(({ module, view }) => {

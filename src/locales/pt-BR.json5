@@ -802,6 +802,8 @@
       desc: "Escolha onde os ícones aparecem na ilha expandida.",
       top: "Em cima",
       bottom: "Embaixo",
+      left: "Esquerda",
+      right: "Direita",
     },
     border: {
       label: "Borda",

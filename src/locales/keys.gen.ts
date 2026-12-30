@@ -532,6 +532,8 @@ export type MessageKey =
 	| "appearance.tabsPosition.desc"
 	| "appearance.tabsPosition.top"
 	| "appearance.tabsPosition.bottom"
+	| "appearance.tabsPosition.left"
+	| "appearance.tabsPosition.right"
 	| "appearance.border.label"
 	| "appearance.border.desc"
 	| "appearance.preset.none"

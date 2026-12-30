@@ -22,6 +22,7 @@ import {
 	placementSettings,
 	readSetting,
 	setSetting,
+	TABS_POSITIONS,
 } from "../../core/settings";
 import { useGlassSupported } from "../../core/useGlass";
 import { Title } from "../components/Heading";
@@ -169,10 +170,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 					desc={windows ? t("appearance.tabsPosition.desc") : t("appearance.windowsOnly")}
 				>
 					<Segmented
-						options={[
-							{ value: "top", label: t("appearance.tabsPosition.top") },
-							{ value: "bottom", label: t("appearance.tabsPosition.bottom") },
-						]}
+						options={TABS_POSITIONS.map((side) => ({ value: side, label: t(`appearance.tabsPosition.${side}`) }))}
 						value={readSetting(values, appearanceSettings.tabsPosition)}
 						disabled={!windows}
 						onChange={(value) => setSetting(appearanceSettings.tabsPosition, value)}

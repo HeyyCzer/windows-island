@@ -109,7 +109,7 @@ export function Island() {
 		return () => setIslandControls(null);
 	}, [ctl.expand, ctl.collapse]);
 
-	const content = islandContent(ctl, look, v);
+	const content = islandContent(ctl, look, v, bigSize);
 	const rim = windows ? <Rim look={look} /> : null;
 	// In the taskbar the resting island blends in like one of its buttons.
 	const flat = v.docked && !raised;
