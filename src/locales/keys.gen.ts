@@ -845,6 +845,7 @@ export type MessageKey =
 	| "plugins.permission.launchExe"
 	| "plugins.permission.launchScheme"
 	| "plugins.permission.mediaControl"
+	| "plugins.permission.pipeDiscord"
 	| "plugins.page.background"
 	| "plugins.page.version"
 	| "plugins.page.about"

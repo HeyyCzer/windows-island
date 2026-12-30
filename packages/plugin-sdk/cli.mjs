@@ -22,6 +22,8 @@ const ID = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const PATH_VARS = ["$HOME", "$APPDATA", "$LOCALAPPDATA", "$DOCUMENTS", "$PROGRAMFILES"];
 const PROVIDERS = ["music", "monitor"];
+/** `PIPES` in `src-tauri/src/plugins/permissions.rs`. */
+const PIPES = ["discord-ipc"];
 const SKIP = new Set(["node_modules", ".git", ".DS_Store"]);
 
 function fail(message) {
@@ -96,6 +98,7 @@ function validPermission(p) {
 		);
 	}
 	if (p.startsWith("provider:")) return PROVIDERS.includes(p.slice(9));
+	if (p.startsWith("pipe:")) return PIPES.includes(p.slice(5));
 	return false;
 }
 

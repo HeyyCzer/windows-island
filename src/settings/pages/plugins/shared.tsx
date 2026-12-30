@@ -17,6 +17,7 @@ export function permissionLabel(permission: string, t: Translate): string {
 	if (permission === "clipboard:write") return t("plugins.permission.clipboardWrite");
 	if (permission === "open-url") return t("plugins.permission.openUrl");
 	if (permission === "media:control") return t("plugins.permission.mediaControl");
+	if (permission === "pipe:discord-ipc") return t("plugins.permission.pipeDiscord");
 	if (permission.startsWith("launch:")) {
 		const target = permission.slice(7);
 		return target.endsWith(":")

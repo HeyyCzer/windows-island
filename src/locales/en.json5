@@ -1356,6 +1356,7 @@
       // {scheme}: e.g. spotify:
       launchScheme: "Start the app that opens {scheme} links",
       mediaControl: "Play, pause and skip media",
+      pipeDiscord: "Talk to Discord on this PC",
     },
     page: {
       background: "Background",
