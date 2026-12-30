@@ -1254,6 +1254,7 @@
       launchExe: "Executar {path}",
       launchScheme: "Iniciar o app que abre links {scheme}",
       mediaControl: "Tocar, pausar e pular mídias",
+      pipeDiscord: "Comunicar-se com o Discord neste PC",
     },
     page: {
       background: "Segundo plano",
