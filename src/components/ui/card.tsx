@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "../../core/cn";
+import { sectionLabel } from "./text";
 
 /**
  * A settings card: rows and blocks stacked, a hairline above a row that
@@ -17,6 +18,16 @@ export const card = tv({
 
 export function Card({ className, ...rest }: ComponentProps<"section">) {
 	return <section className={card({ class: className })} {...rest} />;
+}
+
+/** A card under a small heading, for a page with enough settings to sort into groups. */
+export function CardGroup({ title, children }: { title: ReactNode; children: ReactNode }) {
+	return (
+		<section className="mt-2 flex flex-col gap-2">
+			<h2 className={sectionLabel({ class: "px-1" })}>{title}</h2>
+			<Card>{children}</Card>
+		</section>
+	);
 }
 
 /** A card that folds its rows and blocks under a clickable title. */

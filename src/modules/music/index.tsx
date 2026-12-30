@@ -20,7 +20,6 @@ export const musicModule: IslandModule = {
 	id: "music",
 	title: "music.title",
 	settingsIcon: <MusicIcon size={15} />,
-	settings: Object.values(musicSettings),
 	SettingsSection: MusicSettings,
 	settingsSectionCards: true,
 	useView(): ModuleView {

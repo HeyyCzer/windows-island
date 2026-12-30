@@ -11,7 +11,7 @@ const MAX_OFFSET = 10_000;
 /** The largest length difference that can be accepted (s). */
 const MAX_GAP = 60;
 
-/** Where the lyric line shows, what happens to a long one, its timing, and how closely the lyrics must match the track. */
+/** Options of the synced lyrics, under their switch: where the lyric line shows, what happens to a long one, its timing, and how closely the lyrics must match the track. */
 export function LyricsSettings() {
 	const t = useT();
 	const place = useSetting(lyricsPlace);

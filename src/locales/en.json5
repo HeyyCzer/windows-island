@@ -221,6 +221,12 @@
   music: {
     title: "Music",
     nothingPlaying: "Nothing playing",
+    // Headings on the settings page
+    group: {
+      island: "In the island",
+      lyrics: "Lyrics",
+      account: "Account",
+    },
     autoExpand: {
       label: "Expand on track change",
       desc: "Shows the artwork and title for a few seconds when a new track starts.",

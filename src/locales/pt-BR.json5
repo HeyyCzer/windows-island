@@ -203,6 +203,12 @@
   music: {
     title: "Música",
     nothingPlaying: "Nada tocando",
+    // Headings on the settings page
+    group: {
+      island: "Na ilha",
+      lyrics: "Letra",
+      account: "Conta",
+    },
     autoExpand: {
       label: "Expandir ao trocar de música",
       desc: "Mostra a capa e o título por alguns segundos quando uma nova faixa começa.",
