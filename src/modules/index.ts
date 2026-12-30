@@ -3,6 +3,7 @@ import { activitiesModule } from "./activities";
 import { aiAgentsModule } from "./ai-agents";
 import { clipboardModule } from "./clipboard";
 import { clockModule } from "./clock";
+import { controlsModule } from "./controls";
 import { findModule } from "./find";
 import { focusModule } from "./focus";
 import { githubModule } from "./github";
@@ -38,6 +39,7 @@ export const modules: IslandModule[] = [
 	timerModule,
 	focusModule,
 	hydrationModule,
+	controlsModule,
 	monitorModule,
 	weatherModule,
 	clockModule,

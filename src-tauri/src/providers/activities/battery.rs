@@ -3,6 +3,7 @@
 
 use std::time::Duration;
 
+use serde::Serialize;
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 
 use super::{Activities, Activity, GREEN, ORANGE, RED};
@@ -15,7 +16,7 @@ pub fn watch(activities: Activities) {
     let mut was_on_ac: Option<bool> = None;
     let mut last_percent: Option<u8> = None;
     loop {
-        if let Some((on_ac, percent)) = read() {
+        if let Some(Battery { on_ac, percent, .. }) = read() {
             if let Some(before) = was_on_ac
                 && before != on_ac
             {
@@ -39,15 +40,39 @@ pub fn present() -> bool {
     unsafe { GetSystemPowerStatus(&mut status).is_err() || status.BatteryFlag & 128 == 0 }
 }
 
-/// `(on AC power, battery %)`, or `None` on a desktop without a battery.
-fn read() -> Option<(bool, u8)> {
+/// The system battery. Mirrored by the quick controls (`src/modules/controls/types.ts`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Battery {
+    pub percent: u8,
+    pub on_ac: bool,
+    /// Plugged in and filling up: a full or capped battery isn't.
+    pub charging: bool,
+    /// Until it runs out, when on battery and Windows has an estimate.
+    pub minutes_left: Option<u32>,
+}
+
+/// The battery now, or `None` on a desktop without one.
+pub fn read() -> Option<Battery> {
     let mut status = SYSTEM_POWER_STATUS::default();
     unsafe { GetSystemPowerStatus(&mut status).ok()? };
-    // 128 = no system battery, 255 = unknown percentage.
+    parse(&status)
+}
+
+fn parse(status: &SYSTEM_POWER_STATUS) -> Option<Battery> {
+    // 128 = no system battery (all bits set = unknown), 255 = unknown percentage.
     if status.BatteryFlag & 128 != 0 || status.BatteryLifePercent > 100 {
         return None;
     }
-    Some((status.ACLineStatus == 1, status.BatteryLifePercent))
+    let on_ac = status.ACLineStatus == 1;
+    Some(Battery {
+        percent: status.BatteryLifePercent,
+        on_ac,
+        charging: status.BatteryFlag & 8 != 0,
+        // All bits set: no estimate (yet).
+        minutes_left: (!on_ac && status.BatteryLifeTime != u32::MAX)
+            .then_some(status.BatteryLifeTime / 60),
+    })
 }
 
 /// The lowest low-battery threshold crossed going from `before` to `now`, if any.
@@ -92,7 +117,39 @@ fn show_low(activities: &Activities, percent: u8, threshold: u8) {
 
 #[cfg(test)]
 mod tests {
-    use super::crossed;
+    use super::*;
+
+    fn status(ac: u8, flag: u8, percent: u8, seconds: u32) -> SYSTEM_POWER_STATUS {
+        SYSTEM_POWER_STATUS {
+            ACLineStatus: ac,
+            BatteryFlag: flag,
+            BatteryLifePercent: percent,
+            BatteryLifeTime: seconds,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_desktop_has_no_battery() {
+        assert_eq!(parse(&status(1, 128, 255, u32::MAX)), None);
+        assert_eq!(parse(&status(1, 255, 50, u32::MAX)), None);
+    }
+
+    #[test]
+    fn on_battery_with_and_without_an_estimate() {
+        let battery = parse(&status(0, 0, 64, 7_800)).unwrap();
+        assert!(!battery.on_ac && !battery.charging);
+        assert_eq!(battery.minutes_left, Some(130));
+        let battery = parse(&status(0, 2, 30, u32::MAX)).unwrap();
+        assert_eq!(battery.minutes_left, None);
+    }
+
+    #[test]
+    fn plugged_in_is_not_always_charging() {
+        assert!(parse(&status(1, 8 | 1, 80, u32::MAX)).unwrap().charging);
+        let full = parse(&status(1, 1, 100, u32::MAX)).unwrap();
+        assert!(full.on_ac && !full.charging);
+    }
 
     #[test]
     fn thresholds() {

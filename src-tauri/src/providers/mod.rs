@@ -17,6 +17,7 @@ pub mod calendar;
 pub mod claude;
 pub mod clipboard;
 pub mod codex;
+pub mod controls;
 pub mod countdown;
 pub mod credentials;
 pub mod find;
@@ -72,6 +73,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         Arc::new(antigravity::AntigravityProvider::default()),
         Arc::new(github::GithubProvider::default()),
         Arc::new(monitor::MonitorProvider::default()),
+        Arc::new(controls::ControlsProvider::default()),
         Arc::new(calendar::CalendarProvider::default()),
         Arc::new(timer::TimerProvider::default()),
         Arc::new(reminders::RemindersProvider::default()),

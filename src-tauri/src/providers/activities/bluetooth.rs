@@ -152,7 +152,7 @@ fn scan() -> windows::core::Result<Vec<Paired>> {
     Ok(out)
 }
 
-fn value(
+pub fn value(
     props: &IMapView<HSTRING, windows::core::IInspectable>,
     key: &str,
 ) -> Option<IPropertyValue> {
@@ -163,7 +163,7 @@ fn value(
         .ok()
 }
 
-fn read_battery(container: Option<GUID>) -> Option<u8> {
+pub fn read_battery(container: Option<GUID>) -> Option<u8> {
     let container = container?;
     let aqs = HSTRING::from(format!("System.Devices.ContainerId:=\"{{{container:?}}}\""));
     let props = IIterable::<HSTRING>::from(vec![HSTRING::from(BATTERY_LEVEL)]);

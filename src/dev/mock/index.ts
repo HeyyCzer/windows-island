@@ -10,6 +10,7 @@ import { antigravity, claude, codex } from "./agents";
 import { ask } from "./ask";
 import { calendarMock } from "./calendar";
 import { clipboard } from "./clipboard";
+import { controls } from "./controls";
 import { startDemo } from "./demo";
 import { focusMock } from "./focus";
 import { github } from "./github";
@@ -43,6 +44,7 @@ export const mocks: Mock[] = [
 	reminders,
 	timerMock,
 	focusMock,
+	controls,
 	monitor,
 	weather,
 	pluginsMock,
