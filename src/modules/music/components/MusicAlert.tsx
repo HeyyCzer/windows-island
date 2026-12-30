@@ -1,4 +1,5 @@
 import { Marquee } from "../../../components/Marquee";
+import { usePixelStyle } from "../../../core/appearance";
 import type { MusicState } from "../hooks/useMusic";
 import { Artwork } from "./Artwork";
 import { Visualizer } from "./Visualizer";
@@ -13,14 +14,20 @@ export function MusicAlert({
 	accent: string;
 	showVisualizer: boolean;
 }) {
+	const pixel = usePixelStyle();
 	return (
 		<>
-			<Artwork src={music.thumbnail} size={38} radius={10} trackKey={music.title} />
+			<Artwork src={music.thumbnail} size={pixel ? 56 : 38} radius={10} trackKey={music.title} />
 			<span className="flex min-w-0 flex-1 flex-col">
-				<Marquee text={music.title} className="text-[14px]/[1.25] font-[650] text-text" />
-				<Marquee text={music.artist || music.appName} className="text-[12px]/[1.3] text-text-dim" />
+				<Marquee text={music.title} className="text-[14px]/[1.25] font-[650] text-text pixel:text-[24px]/[26px]" />
+				<Marquee
+					text={music.artist || music.appName}
+					className="text-[12px]/[1.3] text-text-dim pixel:text-[16px]/[20px]"
+				/>
 			</span>
-			{showVisualizer && <Visualizer playing={music.playing} color={accent} />}
+			{showVisualizer && (
+				<Visualizer playing={music.playing} color={accent} {...(pixel && { height: 36, barWidth: 4 })} />
+			)}
 		</>
 	);
 }

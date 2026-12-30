@@ -818,8 +818,10 @@
       dynamicDesc: "Üst kenardan çentik gibi sarkar, adları olan sekmeler içerir.",
       windows: "Windows Island",
       windowsDesc: "Boşta saat gösteren yüzen kapsül, renkli kenarlık ve ayarlanabilir modül değiştirici konumu.",
+      pixel: "Piksel",
+      pixelDesc: "Yarı saydam camdan, bağımsız oyun tarzı piksel sanatıyla yüzen kapsül.",
     },
-    windowsOnly: "Windows Island stilinde kullanılabilir.",
+    windowsOnly: "Yüzen stillerde (Windows Island ve Piksel) kullanılabilir.",
     taskbarStyle: "Görev çubuğunda ada her zaman Windows Island stilini kullanır.",
     tabsPosition: {
       label: "Modül değiştirici konumu",

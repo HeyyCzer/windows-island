@@ -75,7 +75,7 @@ function VolumeSlider({
 	const percent = Math.round(shown.level * 100);
 	return (
 		<div
-			className="flex h-6.5 min-w-0 flex-[0_1_auto] items-center gap-1.25 rounded-[13px] bg-white/6 pr-2.25 pl-1"
+			className="flex h-6.5 min-w-0 flex-[0_1_auto] items-center gap-1.25 rounded-[13px] bg-white/6 pr-2.25 pl-1 pixel:pixel-raised pixel:h-7 pixel:pl-2"
 			onClick={(e) => e.stopPropagation()}
 		>
 			<button
@@ -116,7 +116,7 @@ function VolumeSlider({
 					setLevel(shown.level + step);
 				}}
 			>
-				<div className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/16 transition-[height] duration-200 ease-[ease] group-hover/track:h-1.5 group-focus-visible/track:h-1.5">
+				<div className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/16 transition-[height] duration-200 ease-[ease] group-hover/track:h-1.5 group-focus-visible/track:h-1.5 pixel:pixel-groove pixel:h-2 pixel:group-hover/track:h-2 pixel:group-focus-visible/track:h-2">
 					<div
 						className={cn(
 							"absolute inset-0 origin-left rounded-[inherit] bg-white transition-transform duration-120 ease-out",

@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { snap } from "../../../components/island/pixel";
+import { usePixelStyle } from "../../../core/appearance";
 import { useTauriEvent } from "../../../core/bridge";
 import { cn } from "../../../core/cn";
 import { LEVEL_EVENT } from "../hooks/useMusic";
@@ -27,6 +29,7 @@ export function Visualizer({
 	barWidth?: number;
 	className?: string;
 }) {
+	const pixel = usePixelStyle();
 	const bars = useRef<(HTMLSpanElement | null)[]>([]);
 	const raw = useRef(0);
 
@@ -61,15 +64,20 @@ export function Visualizer({
 				// Animate height (not scaleY) so the rounded caps never get squashed;
 				// the smallest bar is a perfect dot.
 				const el = bars.current[i];
-				if (el) el.style.height = `${(barWidth + (height - barWidth) * current[i]).toFixed(1)}px`;
+				const tall = barWidth + (height - barWidth) * current[i];
+				// Pixel style: bars grow a whole pixel at a time, like an old equalizer.
+				if (el) el.style.height = `${pixel ? snap(tall) : tall.toFixed(1)}px`;
 			});
 		};
 		raf = requestAnimationFrame(loop);
 		return () => cancelAnimationFrame(raf);
-	}, [playing, height, barWidth]);
+	}, [playing, height, barWidth, pixel]);
 
 	return (
-		<div className={cn("flex items-center", className)} style={{ height, gap: barWidth * 0.75 }}>
+		<div
+			className={cn("flex items-center pixel:items-end", className)}
+			style={{ height, gap: pixel ? barWidth / 2 : barWidth * 0.75 }}
+		>
 			{WEIGHTS.map((_, i) => (
 				<span
 					className="flex-none transition-[background] duration-600 ease-[ease]"
@@ -83,7 +91,9 @@ export function Visualizer({
 						height: barWidth,
 						borderRadius: barWidth,
 						background: color,
-						boxShadow: `0 0 10px ${color}55`,
+						boxShadow: pixel
+							? "inset 0 2px 0 rgb(255 255 255 / 0.4), 0 2px 0 rgb(0 0 0 / 0.35)"
+							: `0 0 10px ${color}55`,
 					}}
 				/>
 			))}

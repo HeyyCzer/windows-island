@@ -1,9 +1,11 @@
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import type { ReactNode } from "react";
-import type { Appearance } from "../../core/appearance";
+import { type Appearance, isFloating } from "../../core/appearance";
 import { cn } from "../../core/cn";
 import { GlassProbes } from "./GlassProbes";
 import { cornerRadius, type Geo } from "./geometry";
+import { PixelBackdrop, PixelGloss } from "./PixelFrame";
+import { pixelDepth, pixelShape } from "./pixel";
 import { glowStyle } from "./Rim";
 
 /** The island's black body; its content blurs out and in whenever `contentKey` changes. */
@@ -27,22 +29,26 @@ export function Surface({
 	rim: ReactNode;
 	children: ReactNode;
 }) {
-	const windows = look.style === "windows";
-	return (
+	const floating = isFloating(look.style);
+	const pixel = look.style === "pixel" ? pixelDepth(g.height) : undefined;
+	const body = (
 		<motion.div
 			data-glass
 			// The taskbar's own backdrop shows through: no glass of ours.
 			{...(flat ? { "data-glass-off": true } : {})}
+			data-pixel={pixel}
 			className={cn(
 				"absolute inset-0 overflow-hidden bg-island shadow-[0_14px_34px_-14px_rgba(0,0,0,0.7)] transition-shadow duration-400 ease-[ease]",
 				big && "shadow-[0_26px_60px_-18px_rgba(0,0,0,0.85),inset_0_-1px_0_rgba(255,255,255,0.06)]",
+				pixel !== undefined && "shadow-none",
 				flat && "bg-transparent shadow-none transition-[background-color] duration-200 hover:bg-white/8",
 			)}
-			style={windows && !flat ? glowStyle(look) : undefined}
+			style={pixel !== undefined ? { clipPath: pixelShape(pixel) } : floating && !flat ? glowStyle(look) : undefined}
 			initial={false}
-			animate={cornerRadius(g, windows)}
+			animate={cornerRadius(g, floating)}
 			transition={transition}
 		>
+			{pixel !== undefined && <PixelGloss height={g.height} />}
 			<AnimatePresence mode="popLayout" initial={false}>
 				<motion.div
 					key={contentKey}
@@ -73,5 +79,13 @@ export function Surface({
 			{!flat && rim}
 			<GlassProbes />
 		</motion.div>
+	);
+	if (pixel === undefined) return body;
+	// The clip would cut the shadow and the glow off, so they sit behind the body.
+	return (
+		<>
+			<PixelBackdrop depth={pixel} look={look} />
+			{body}
+		</>
 	);
 }

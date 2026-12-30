@@ -18,6 +18,8 @@ export interface ModuleView {
 		right: ReactNode;
 		/** Pill width in px (default 300). */
 		width?: number;
+		/** Pill height in px (default: the style's own). The taskbar's pill keeps its height. */
+		height?: number;
 	};
 	/**
 	 * Persistent bubble on the island's left while it is collapsed, shown even

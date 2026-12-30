@@ -1,13 +1,16 @@
 import { motion } from "motion/react";
+import { pixelRing, pixelShape } from "../../components/island/pixel";
 import { RimRing } from "../../components/island/Rim";
 import { Block, Card, card, Desc, Row } from "../../components/ui/card";
 import { Segmented } from "../../components/ui/form";
 import {
 	BORDER_PRESETS,
 	borderColors,
+	effectiveGlass,
 	effectiveStyle,
-	glassLevel,
+	isFloating,
 	PALETTE,
+	pixelRimBackground,
 	rimBackground,
 	swatchBackground,
 	THICKNESSES,
@@ -30,14 +33,15 @@ import { PositionCard } from "./PositionCard";
 
 const STYLES: {
 	id: IslandStyle;
-	name: "appearance.style.dynamic" | "appearance.style.windows";
-	desc: "appearance.style.dynamicDesc" | "appearance.style.windowsDesc";
+	name: `appearance.style.${IslandStyle}`;
+	desc: `appearance.style.${IslandStyle}Desc`;
 }[] = [
 	{ id: "dynamic", name: "appearance.style.dynamic", desc: "appearance.style.dynamicDesc" },
 	{ id: "windows", name: "appearance.style.windows", desc: "appearance.style.windowsDesc" },
+	{ id: "pixel", name: "appearance.style.pixel", desc: "appearance.style.pixelDesc" },
 ];
 
-/** Look of the island: where it sits, the visual style and, for Windows Island, its rim. */
+/** Look of the island: where it sits, the visual style and, for the floating ones, its rim. */
 export function AppearancePage({ values }: { values: Record<string, unknown> }) {
 	const t = useT();
 	const glassSupported = useGlassSupported();
@@ -48,7 +52,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 	const custom = readSetting(values, appearanceSettings.customColors);
 	const thickness = readSetting(values, appearanceSettings.thickness);
 	const rim = borderColors(border, custom);
-	const windows = style === "windows";
+	const floating = isFloating(style);
 	const hidden = values[ISLAND_HIDDEN_KEY] === true;
 
 	return (
@@ -63,7 +67,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 						label={t("appearance.style.label")}
 						desc={taskbar ? t("appearance.taskbarStyle") : t("appearance.style.desc")}
 					/>
-					<div className="grid grid-cols-2 gap-2.5">
+					<div className="grid grid-cols-3 gap-2.5">
 						{STYLES.map((s) => (
 							<button
 								type="button"
@@ -75,7 +79,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 								disabled={taskbar && s.id !== style}
 								onClick={() => setSetting(appearanceSettings.style, s.id)}
 							>
-								<StylePreview style={s.id} rim={s.id === "windows" ? rim : []} />
+								<StylePreview style={s.id} rim={isFloating(s.id) ? rim : []} />
 								<span className="mt-1.5 text-[13.5px] font-[650]">{t(s.name)}</span>
 								<Desc>{t(s.desc)}</Desc>
 							</button>
@@ -87,13 +91,13 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 			<motion.section
 				className={card()}
 				initial={false}
-				animate={{ opacity: windows ? 1 : 0.4 }}
-				style={{ pointerEvents: windows ? "auto" : "none" }}
+				animate={{ opacity: floating ? 1 : 0.4 }}
+				style={{ pointerEvents: floating ? "auto" : "none" }}
 			>
 				<Block>
 					<Row
 						label={t("appearance.border.label")}
-						desc={windows ? t("appearance.border.desc") : t("appearance.windowsOnly")}
+						desc={floating ? t("appearance.border.desc") : t("appearance.windowsOnly")}
 					>
 						<span className="text-[13px] text-text-dim">
 							{border === "custom"
@@ -158,7 +162,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 					<Row label={t("appearance.glass.label")} desc={t("appearance.glass.desc")}>
 						<Segmented
 							options={GLASS_LEVELS.map((level) => ({ value: level, label: t(`appearance.glass.${level}`) }))}
-							value={glassLevel(readSetting(values, appearanceSettings.glass))}
+							value={effectiveGlass(values)}
 							onChange={(level) => setSetting(appearanceSettings.glass, level)}
 						/>
 					</Row>
@@ -166,7 +170,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 				<ToggleRow def={appearanceSettings.idleClock} value={readSetting(values, appearanceSettings.idleClock)} />
 				<Row
 					label={t("appearance.tabsPosition.label")}
-					desc={windows ? t("appearance.tabsPosition.desc") : t("appearance.windowsOnly")}
+					desc={floating ? t("appearance.tabsPosition.desc") : t("appearance.windowsOnly")}
 				>
 					<Segmented
 						options={[
@@ -174,7 +178,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 							{ value: "bottom", label: t("appearance.tabsPosition.bottom") },
 						]}
 						value={readSetting(values, appearanceSettings.tabsPosition)}
-						disabled={!windows}
+						disabled={!floating}
 						onChange={(value) => setSetting(appearanceSettings.tabsPosition, value)}
 					/>
 				</Row>
@@ -205,6 +209,7 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 /** A miniature of each look. */
 function StylePreview({ style, rim }: { style: IslandStyle; rim: string[] }) {
 	const background = rimBackground(rim);
+	const pixel = style === "pixel";
 	return (
 		<div className="relative h-18.5 overflow-hidden rounded-lg bg-[radial-gradient(120%_120%_at_80%_100%,#3b3a6b_0%,#16162a_60%,#0d0d17_100%)]">
 			<div
@@ -212,11 +217,30 @@ function StylePreview({ style, rim }: { style: IslandStyle; rim: string[] }) {
 					"absolute left-1/2 grid h-5.5 -translate-x-1/2 place-items-center bg-black",
 					style === "dynamic"
 						? "top-0 w-23 rounded-b-xl before:absolute before:top-0 before:right-full before:size-2 before:bg-[radial-gradient(circle_at_0_100%,transparent_70%,#000_71%)] after:absolute after:top-0 after:left-full after:size-2 after:bg-[radial-gradient(circle_at_100%_100%,transparent_70%,#000_71%)]"
-						: "top-2 w-20 rounded-[11px]",
+						: "top-2 w-20",
+					style === "windows" && "rounded-[11px]",
+					pixel && "h-6 bg-[rgb(12_14_34/0.7)]",
 				)}
+				style={pixel ? { clipPath: pixelShape(2) } : undefined}
 			>
 				{style === "windows" && <RimRing background={background} width={1.5} />}
-				{style === "windows" && <span className="text-[9.5px] font-[650] text-white">9:41</span>}
+				{pixel && (
+					<span
+						className="absolute inset-0"
+						style={{
+							background: pixelRimBackground(rim) ?? "rgb(255 255 255 / 0.28)",
+							clipPath: pixelRing(2, 0, 2),
+						}}
+					/>
+				)}
+				{isFloating(style) && (
+					<span
+						className={cn("text-[9.5px] font-[650] text-white", pixel && "text-[10.5px] font-normal")}
+						style={pixel ? { fontFamily: "Jersey 10" } : undefined}
+					>
+						9:41
+					</span>
+				)}
 			</div>
 		</div>
 	);
