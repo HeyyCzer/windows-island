@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Appearance } from "../../core/appearance";
-import { geometry, MAX_HEIGHT, shiftY, variantOf } from "./geometry";
+import { geometry, MAX_HEIGHT, RAIL_MIN_HEIGHT, RAIL_WIDTH, shiftY, variantOf } from "./geometry";
 
 const look = { style: "dynamic" } as Appearance;
 const v = variantOf(look);
@@ -97,5 +97,40 @@ describe("alert", () => {
 		expect(geometry(docked, windows, "alert", { width: 420, height: 60 }, undefined).radius).toBe(
 			docked.expanded.radius,
 		);
+	});
+});
+
+describe("modules on the side", () => {
+	const side = (over: Partial<Appearance> = {}) =>
+		({ style: "windows", tabsPosition: "left", idleClock: true, ...over }) as Appearance;
+	const tall = { width: 560, height: 300 };
+
+	test("the column widens the open island instead of squeezing its content", () => {
+		for (const tabsPosition of ["left", "right"] as const) {
+			const look = side({ tabsPosition });
+			const v = variantOf(look);
+			expect(v.rail).toBe(tabsPosition);
+			expect(v.tabsAtBottom).toBe(false);
+			const g = geometry(v, look, "expanded", tall, undefined);
+			expect(g.width).toBe(560 + RAIL_WIDTH);
+			expect(g.height).toBeLessThan(300 + variantOf(side({ tabsPosition: "bottom" })).tabBar);
+		}
+	});
+
+	test("a short module still leaves room for the column's buttons", () => {
+		const look = side();
+		const g = geometry(variantOf(look), look, "expanded", { width: 600, height: 108 }, undefined);
+		expect(g.height).toBe(RAIL_MIN_HEIGHT);
+	});
+
+	test("a peek has no column", () => {
+		const look = side();
+		expect(geometry(variantOf(look), look, "peek", tall, undefined)).toMatchObject(tall);
+	});
+
+	test("page dots and the notch keep their own place", () => {
+		expect(variantOf(side({ pageDots: true })).rail).toBeUndefined();
+		expect(variantOf(side({ pageDots: true })).tabsAtBottom).toBe(true);
+		expect(variantOf(side({ style: "dynamic" })).rail).toBeUndefined();
 	});
 });

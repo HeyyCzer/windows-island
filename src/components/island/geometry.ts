@@ -25,6 +25,8 @@ export interface Variant {
 	/** Sits in the taskbar and opens upward, instead of hanging from the top edge. */
 	docked: boolean;
 	tabsAtBottom: boolean;
+	/** The tabs are a column on this side of the content instead of a row. */
+	rail?: "left" | "right";
 	shellSpring: Transition;
 	expandSpring: Transition;
 }
@@ -82,18 +84,32 @@ export const BUBBLE_GAP = 10;
 /** Gap between ambient bubbles (px). */
 const AMBIENT_GAP = 8;
 
+/** What the column of tabs adds to the open island's width (px). */
+export const RAIL_WIDTH = 44;
+/** The column's content keeps the room a row leaves it: this much over the module's own height (px). */
+const RAIL_EXTRA_HEIGHT = 12;
+/** Shortest open island the column fits in: three tabs (and a peek at the next ones) above the launcher, the gear and the pin (px). */
+export const RAIL_MIN_HEIGHT = 260;
+
 /** Height of the page dots row that can replace the tab bar (px). */
 const DOTS_BAR = 18;
 
 export function variantOf(look: Appearance, dock?: Dock): Variant {
 	const v = baseVariant(look, dock);
 	// Page dots always sit under the content, in a much shorter row.
-	return look.pageDots ? { ...v, tabBar: DOTS_BAR, tabsAtBottom: true } : v;
+	return look.pageDots ? { ...v, tabBar: DOTS_BAR, tabsAtBottom: true, rail: undefined } : v;
 }
 
 function baseVariant(look: Appearance, dock?: Dock): Variant {
 	if (look.style !== "windows") return DYNAMIC;
-	const windows = { ...WINDOWS, tabsAtBottom: look.tabsPosition === "bottom" };
+	const { tabsPosition } = look;
+	const rail = tabsPosition === "left" || tabsPosition === "right" ? tabsPosition : undefined;
+	const windows: Variant = {
+		...WINDOWS,
+		tabBar: rail ? RAIL_EXTRA_HEIGHT : WINDOWS.tabBar,
+		tabsAtBottom: tabsPosition === "bottom",
+		rail,
+	};
 	if (!dock?.taskbar) return windows;
 	// The compact island centered in the taskbar's band; it opens upward from there.
 	return {
@@ -149,8 +165,10 @@ export function geometry(
 		case "peek":
 		case "expanded": {
 			const size = bigSize ?? v.expanded;
-			const extra = mode === "expanded" ? v.tabBar : 0;
-			return { ...v.expanded, width: size.width, height: Math.min(size.height + extra, MAX_HEIGHT) };
+			if (mode === "peek") return { ...v.expanded, width: size.width, height: Math.min(size.height, MAX_HEIGHT) };
+			const height = Math.min(size.height + v.tabBar, MAX_HEIGHT);
+			if (!v.rail) return { ...v.expanded, width: size.width, height };
+			return { ...v.expanded, width: size.width + RAIL_WIDTH, height: Math.max(height, RAIL_MIN_HEIGHT) };
 		}
 	}
 }

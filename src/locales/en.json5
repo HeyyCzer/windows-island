@@ -846,6 +846,8 @@
       desc: "Choose where the module icons appear in the expanded island.",
       top: "Top",
       bottom: "Bottom",
+      left: "Left",
+      right: "Right",
     },
     border: {
       label: "Border",

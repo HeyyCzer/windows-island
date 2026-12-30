@@ -9,11 +9,20 @@ import { Launcher } from "./Launcher";
 import { PageDots } from "./PageDots";
 import { Tabs } from "./Tabs";
 
+/** What a row of tabs and its paddings take out of a panel's height (px); beside a column it gets the same room. */
+const RAIL_PANEL_INSET = 16;
+
 /**
  * What fills the island in its current mode. `key` changes whenever the
  * content does, so the swap animates.
  */
-export function islandContent(ctl: IslandController, look: Appearance, v: Variant): { key: string; node: ReactNode } {
+export function islandContent(
+	ctl: IslandController,
+	look: Appearance,
+	v: Variant,
+	/** The open panel's own size, before the tabs are added. */
+	panel: { height: number } = v.expanded,
+): { key: string; node: ReactNode } {
 	const { mode, primary, focused } = ctl;
 	const windows = look.style === "windows";
 
@@ -48,14 +57,34 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 					onSelect={ctl.setTab}
 					iconsOnly={windows}
 					bottom={v.tabsAtBottom}
+					rail={v.rail !== undefined}
 					transition={v.shellSpring}
 					extra={ctl.launcher ? undefined : focused?.view.tabBarExtra}
 					pinned={ctl.pinned}
 					onPin={ctl.setPinned}
 				/>
 			));
+		const page = ctl.launcher ? <Launcher entries={ctl.entries} onSelect={ctl.setTab} /> : focused?.view.expanded;
+		const key = ctl.launcher ? `big:${LAUNCHER}` : `big:${focused?.module.id}`;
+		if (v.rail && tabs) {
+			return {
+				key,
+				node: (
+					<div
+						className={cn("flex h-full items-center gap-4.5 py-3.5 pr-5 pl-3.5", v.rail === "right" && "pr-3.5 pl-5")}
+					>
+						{v.rail === "left" && tabs}
+						{/* The column may need a taller island than the module does: the module keeps its height, centered. */}
+						<div className="h-full min-w-0 flex-1" style={{ maxHeight: panel.height - RAIL_PANEL_INSET }}>
+							{page}
+						</div>
+						{v.rail === "right" && tabs}
+					</div>
+				),
+			};
+		}
 		return {
-			key: ctl.launcher ? `big:${LAUNCHER}` : `big:${focused?.module.id}`,
+			key,
 			node: (
 				<div
 					className={cn(
@@ -65,9 +94,7 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 					)}
 				>
 					{!v.tabsAtBottom && tabs}
-					<div className="min-h-0 flex-1">
-						{ctl.launcher ? <Launcher entries={ctl.entries} onSelect={ctl.setTab} /> : focused?.view.expanded}
-					</div>
+					<div className="min-h-0 flex-1">{page}</div>
 					{v.tabsAtBottom && tabs}
 				</div>
 			),

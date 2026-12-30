@@ -11,6 +11,8 @@ import {
 	type IslandStyle,
 	placementSettings,
 	readSetting,
+	TABS_POSITIONS,
+	type TabsPosition,
 	useSettings,
 } from "./settings";
 
@@ -50,7 +52,7 @@ export const THICKNESSES = [1, 2, 3] as const;
 
 export interface Appearance {
 	style: IslandStyle;
-	tabsPosition: "top" | "bottom";
+	tabsPosition: TabsPosition;
 	/** Page dots instead of the tab bar. */
 	pageDots: boolean;
 	/** Gradient stops; empty = classic hairline. */
@@ -71,10 +73,10 @@ export function borderColors(border: string, custom: string[]): string[] {
 export function useAppearance(): Appearance {
 	const s = useSettings();
 	const style = effectiveStyle(s);
-	const tabsPosition = readSetting(s, appearanceSettings.tabsPosition) === "top" ? "top" : "bottom";
+	const tabsPosition = readSetting(s, appearanceSettings.tabsPosition);
 	return {
 		style,
-		tabsPosition,
+		tabsPosition: TABS_POSITIONS.includes(tabsPosition) ? tabsPosition : "bottom",
 		pageDots: readSetting(s, appearanceSettings.tabStyle) === "dots",
 		rim: borderColors(readSetting(s, appearanceSettings.border), readSetting(s, appearanceSettings.customColors)),
 		thickness: Math.min(3, Math.max(1, Number(readSetting(s, appearanceSettings.thickness)) || 2)),

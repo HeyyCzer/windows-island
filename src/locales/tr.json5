@@ -826,6 +826,8 @@
       desc: "Genişletilmiş adada modül simgelerinin nerede görüneceğini seçin.",
       top: "Üst",
       bottom: "Alt",
+      left: "Sol",
+      right: "Sağ",
     },
     border: {
       label: "Kenarlık",
