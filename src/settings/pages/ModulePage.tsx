@@ -7,7 +7,7 @@ import { useAllModules } from "../../core/plugins/modules";
 import { pluginKey } from "../../core/plugins/store";
 import type { PluginInfo } from "../../core/plugins/types";
 import { moduleEnabled, readSetting, setSetting } from "../../core/settings";
-import { moduleShortcutId } from "../../core/shortcuts";
+import { moduleShortcutId, shortcutSetting } from "../../core/shortcuts";
 import type { IslandModule } from "../../core/types";
 import { BackLink, Title } from "../components/Heading";
 import { PlacementSelect } from "../components/PlacementSelect";
@@ -63,7 +63,7 @@ function ModuleSettings({ module, values }: { module: IslandModule; values: Reco
 				<Card>
 					<ShortcutRow id={moduleShortcutId(module)} values={values} />
 					{module.shortcuts?.map((id) => (
-						<ShortcutRow key={id} id={id} values={values} />
+						<ShortcutRow key={id} id={id} values={values} label={t(shortcutSetting(id).label)} />
 					))}
 				</Card>
 				{Section &&

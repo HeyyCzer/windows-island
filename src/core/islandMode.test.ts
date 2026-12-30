@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { islandMode } from "./useIslandController";
+import { islandMode, mayInterrupt } from "./useIslandController";
 
 const rest = {
 	swallowed: false,
@@ -31,5 +31,21 @@ describe("islandMode", () => {
 
 	test("a fullscreen app still hides an alert", () => {
 		expect(islandMode({ ...rest, hidden: true, alert: true })).toBe("hidden");
+	});
+});
+
+describe("mayInterrupt", () => {
+	test("anything may open the island when it isn't quiet", () => {
+		expect(mayInterrupt({}, false, false)).toBe(true);
+	});
+
+	test("quiet, only what the user asked for does, whatever the permission setting", () => {
+		expect(mayInterrupt({}, true, true)).toBe(false);
+		expect(mayInterrupt({ requested: true }, true, false)).toBe(true);
+	});
+
+	test("quiet, a permission request follows its setting", () => {
+		expect(mayInterrupt({ blocking: true }, true, true)).toBe(true);
+		expect(mayInterrupt({ blocking: true }, true, false)).toBe(false);
 	});
 });

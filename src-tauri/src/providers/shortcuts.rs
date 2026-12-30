@@ -1,7 +1,8 @@
 //! Configurable global shortcuts for built-in modules and installed plugins.
 //!
-//! Built-in Ask and Find actions retain their defaults. Other module shortcuts
-//! are opt-in settings stored under `shortcut.module.<module-id>`.
+//! Built-in Ask and Find actions retain their defaults; pausing or resuming a
+//! focus session has none until the user picks one. Other module shortcuts are
+//! opt-in settings stored under `shortcut.module.<module-id>`.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Sender};
@@ -25,19 +26,24 @@ const PLUGIN_PREFIX: &str = "shortcut.plugin.";
 
 struct Action {
     id: &'static str,
-    default: &'static str,
+    default: Option<&'static str>,
     fallback: Option<&'static str>,
 }
 
-const BUILTIN_ACTIONS: [Action; 2] = [
+const BUILTIN_ACTIONS: [Action; 3] = [
     Action {
         id: "ask",
-        default: "Ctrl+Alt+Space",
+        default: Some("Ctrl+Alt+Space"),
         fallback: Some("Ctrl+Shift+Space"),
     },
     Action {
         id: "find",
-        default: "Ctrl+Alt+F",
+        default: Some("Ctrl+Alt+F"),
+        fallback: None,
+    },
+    Action {
+        id: "focus-toggle",
+        default: None,
         fallback: None,
     },
 ];
@@ -53,6 +59,8 @@ static REGISTERED: Mutex<Vec<RegisteredShortcut>> = Mutex::new(Vec::new());
 
 pub enum ShortcutTarget {
     Event(&'static str),
+    /// Start, pause or resume a focus session, without opening the island.
+    FocusToggle,
     Module(String),
     /// Sent to the plugin as `onShortcut(shortcut)`.
     Plugin {
@@ -70,6 +78,7 @@ pub fn event_for(shortcut: &Shortcut) -> Option<ShortcutTarget> {
     match id.as_str() {
         "ask" => Some(ShortcutTarget::Event("island://ask")),
         "find" => Some(ShortcutTarget::Event("island://find")),
+        "focus-toggle" => Some(ShortcutTarget::FocusToggle),
         _ => {
             if let Some((plugin, shortcut)) =
                 id.strip_prefix("plugin:").and_then(|p| p.split_once(':'))
@@ -155,7 +164,7 @@ fn desired_shortcuts(app: &tauri::AppHandle, settings: &Settings) -> Vec<Desired
         .iter()
         .map(|action| DesiredShortcut {
             id: action.id.to_string(),
-            default: Some(action.default.to_string()),
+            default: action.default.map(str::to_string),
             fallback: action.fallback.map(str::to_string),
             chosen: settings
                 .get(&format!("shortcut.{}", action.id))

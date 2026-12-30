@@ -330,6 +330,66 @@
     },
   },
 
+  // 计时器模块（按钮文字与“专注”共用）
+  timer: {
+    title: "计时器",
+    set: "设置计时器",
+    // 输入列表之外的时长
+    custom: "其他时长（分钟）",
+    minutesUnit: "分钟",
+    startCustom: "开始",
+    // {name}: “计时器”、“专注”或“休息”
+    paused: "{name}已暂停",
+    pause: "暂停",
+    resume: "继续",
+    stop: "结束",
+    restart: "重新开始",
+    ok: "好",
+    done: "时间到",
+    // {time}: 计时器时长，例如“10分钟”
+    doneDesc: "{time}的计时已结束",
+    sound: {
+      label: "时间到时播放声音",
+      desc: "灵动岛隐藏时也会播放。",
+    },
+  },
+
+  // 专注模块
+  focus: {
+    title: "专注",
+    break: "休息",
+    set: "或专注",
+    // {time}: 例如“25分钟”
+    start: "专注 {time}",
+    startBreak: "休息 {time}",
+    holding: "通知已暂缓",
+    // {n}: 目前暂缓的通知数
+    holdingCount: "已暂缓 {n} 条通知",
+    done: "专注完成",
+    doneDesc: "休息一下吧？",
+    // 专注期间暂缓的通知
+    heldOne: "暂缓了 1 条通知",
+    heldMany: "暂缓了 {n} 条通知",
+    breakDone: "休息结束",
+    breakDoneDesc: "准备好再次专注了吗？",
+    minutes: {
+      label: "专注时长",
+      desc: "点击“专注”或使用快捷键时，一次专注持续多久。",
+    },
+    breakMinutes: {
+      label: "休息时长",
+      desc: "一次休息持续多久。",
+    },
+    hold: {
+      label: "专注时暂缓通知",
+      desc: "新通知直接进入列表，灵动岛也不会自行展开。你的计时器和提醒仍会显示。",
+    },
+    sound: {
+      label: "结束时播放声音",
+      desc: "专注或休息结束时播放，灵动岛隐藏时也会播放。",
+    },
+  },
+
   hydration: {
     title: "喝水提醒",
     reminder: "该喝水了",
@@ -376,6 +436,80 @@
       label: "稍后提醒时长",
       desc: "点击“稍后提醒”后的等待时间。",
       action: "稍后提醒",
+    },
+  },
+
+  // Reminders module
+  reminders: {
+    title: "提醒事项",
+    placeholder: "提醒我…",
+    empty: "没有提醒",
+    add: "添加提醒",
+    edit: "编辑",
+    remove: "删除",
+    save: "保存",
+    cancel: "取消",
+    done: "完成",
+    // {n}: how many other reminders are waiting for an answer
+    more: "还有 {n} 条",
+    minutes: "{n} 分钟",
+    date: "日期",
+    time: "时间",
+    past: "这个时间已经过了，请选择更晚的时间。",
+    badTime: "请填写完整的日期和时间。",
+    failed: "保存失败，请重试。",
+    // Quick choices of when to be reminded
+    when: {
+      in10: "10 分钟",
+      in30: "30 分钟",
+      in60: "1 小时",
+      tomorrow: "明天 9:00",
+      custom: "选择时间",
+    },
+    snooze: {
+      label: "稍后提醒时长",
+      desc: "点击“稍后提醒”后的等待时间。",
+      action: "稍后提醒",
+      for: "{n} 分钟后再次提醒",
+    },
+    sound: {
+      label: "播放提示音",
+      desc: "到了提醒时间就播放提示音，灵动岛隐藏时也会响。",
+    },
+  },
+
+  // Tasks module
+  tasks: {
+    title: "任务",
+    placeholder: "添加任务…",
+    empty: "没有待办任务",
+    add: "添加任务",
+    edit: "编辑",
+    remove: "删除",
+    save: "保存",
+    cancel: "取消",
+    completed: "已完成",
+    clearDone: "清除已完成",
+    today: "今天",
+    tomorrow: "明天",
+    nextWeek: "下周",
+    date: "截止日期",
+    clearDate: "移除日期",
+    badDate: "请填写完整的日期，或移除日期。",
+    failed: "保存失败，请重试。",
+    // {date}: the day it was due
+    overdue: "已逾期：{date}",
+    // Tooltip of a day in the clock's calendar
+    dueOn: "当天到期的任务：{n}",
+    priority: {
+      label: "优先级",
+      change: "更改优先级",
+      // {priority}: one of the names below
+      is: "优先级：{priority}",
+      none: "无",
+      low: "低",
+      medium: "中",
+      high: "高",
     },
   },
 
@@ -798,6 +932,7 @@
     label: "全局快捷键",
     ask: "打开 Ask Claude",
     find: "打开 屏幕查找",
+    focusToggle: "开始、暂停或继续专注",
     desc: "在任何界面随时生效。点击并按下新快捷键；按 Esc 取消。",
     press: "请按下快捷键组合…",
     off: "已关闭",

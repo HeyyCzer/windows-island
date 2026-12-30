@@ -68,6 +68,11 @@ export interface ModuleView {
 	 * open the island during quiet hours, if the user allows that.
 	 */
 	blocking?: boolean;
+	/**
+	 * The user asked for this exact moment (a timer ending, a reminder): it may
+	 * open the island during quiet hours and during a focus session.
+	 */
+	requested?: boolean;
 }
 
 export interface IslandModule {

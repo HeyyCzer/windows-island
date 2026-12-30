@@ -11,14 +11,18 @@ import { ask } from "./ask";
 import { calendarMock } from "./calendar";
 import { clipboard } from "./clipboard";
 import { startDemo } from "./demo";
+import { focusMock } from "./focus";
 import { github } from "./github";
 import { logCall, type Mock } from "./kit";
 import { monitor } from "./monitor";
 import { music } from "./music";
 import { notifications } from "./notifications";
 import { pluginsMock } from "./plugins";
+import { reminders } from "./reminders";
 import { shelf } from "./shelf";
 import { system } from "./system";
+import { tasks } from "./tasks";
+import { timerMock } from "./timer";
 import { weather } from "./weather";
 
 /** In DevTools order. */
@@ -35,6 +39,10 @@ export const mocks: Mock[] = [
 	shelf,
 	github,
 	calendarMock,
+	tasks,
+	reminders,
+	timerMock,
+	focusMock,
 	monitor,
 	weather,
 	pluginsMock,

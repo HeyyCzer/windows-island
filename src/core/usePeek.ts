@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ModuleEntry } from "./types";
+import type { ModuleEntry, ModuleView } from "./types";
 
 const PEEK_DURATION = 3800;
 /** After the pointer leaves a held peek, it stays this long before closing. */
 const PEEK_LINGER = 1500;
 
 /**
+ * Whether new activity has to wait: it's `quiet`, or an alert the user asked
+ * for is up (`answering`) and the peek would run out unseen behind it.
+ */
+export function peekWaits(view: Pick<ModuleView, "requested">, quiet: boolean, answering: boolean): boolean {
+	return (quiet || answering) && !view.requested;
+}
+
+/**
  * Briefly shows a module when it reports new activity (its `activityKey`
  * changes), or on demand with `peek`. While the pointer is over the island
  * (`hold`), the peek doesn't run out, so its buttons can be reached.
- * During quiet hours (`quiet`) activity doesn't peek: the last module that
- * would have peeked does when they end, if it still has something to show.
+ * Activity that has to wait (see `peekWaits`) doesn't peek: the last module
+ * that would have does afterwards, if it still has something to show.
  */
 export function usePeek(entries: ModuleEntry[], quiet = false) {
 	const [peekId, setPeekId] = useState<string | null>(null);
@@ -39,7 +47,9 @@ export function usePeek(entries: ModuleEntry[], quiet = false) {
 		[schedule],
 	);
 
-	const endPeek = useCallback(() => {
+	/** Ends the current peek; with an `id`, only if it's still that module's. */
+	const endPeek = useCallback((id?: string) => {
+		if (id && current.current !== id) return;
 		window.clearTimeout(timer.current);
 		current.current = null;
 		setPeekId(null);
@@ -58,10 +68,10 @@ export function usePeek(entries: ModuleEntry[], quiet = false) {
 	useEffect(() => () => window.clearTimeout(timer.current), []);
 
 	const lastKeys = useRef(new Map<string, string | undefined>());
-	/** Held back by quiet hours. */
+	/** The one that waits. */
 	const queued = useRef<string | null>(null);
-	const quietRef = useRef(quiet);
-	quietRef.current = quiet;
+	// The end of a focus session is an alert of its own: what was held back waits until it's answered.
+	const answering = entries.some((e) => e.view.requested && e.view.forceExpanded);
 	const keySignature = entries.map((e) => `${e.module.id}=${e.view.activityKey ?? ""}`).join("|");
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs only when an activity key changes, not on every new entries array
 	useEffect(() => {
@@ -70,18 +80,18 @@ export function usePeek(entries: ModuleEntry[], quiet = false) {
 			const prev = lastKeys.current.get(module.id);
 			lastKeys.current.set(module.id, view.activityKey);
 			if (!seen || !view.activityKey || view.activityKey === prev) continue;
-			if (quietRef.current) queued.current = module.id;
+			if (peekWaits(view, quiet, answering)) queued.current = module.id;
 			else peek(module.id);
 		}
 	}, [keySignature]);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: runs when quiet hours end, with that render's entries
+	// biome-ignore lint/correctness/useExhaustiveDependencies: runs when the quiet ends, with that render's entries
 	useEffect(() => {
 		const id = queued.current;
-		if (quiet || !id) return;
+		if (quiet || answering || !id) return;
 		queued.current = null;
 		if (entries.some((e) => e.module.id === id && e.view.activityKey)) peek(id);
-	}, [quiet]);
+	}, [quiet, answering]);
 
 	return { peekId, peekFull: full, peek, endPeek, hold };
 }

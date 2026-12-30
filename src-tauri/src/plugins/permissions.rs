@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use serde::Serialize;
 
 /// Built-in providers whose state a plugin may read (`provider:<id>`). Others
-/// (clipboard, notifications, Claude…) carry private data and stay off limits.
+/// (clipboard, notifications, reminders, tasks, Claude…) carry private data and stay off limits.
 pub const READABLE_PROVIDERS: &[&str] = &["music", "monitor"];
 
 /// Named pipes a plugin may open (`pipe:<name>`): each opens `\\.\pipe\<name>-0`
@@ -283,6 +283,10 @@ mod tests {
             "fs:write:$HOME/x",
             "provider:clipboard",
             "provider:claude",
+            "provider:timer",
+            "provider:focus",
+            "provider:reminders",
+            "provider:tasks",
             "launch:notepad",
             "launch:notepad.exe",
             "launch:spotify:track:1",

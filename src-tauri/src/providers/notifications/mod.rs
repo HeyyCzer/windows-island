@@ -25,7 +25,7 @@ use windows::UI::Notifications::Management::{
 use windows::UI::Notifications::{KnownNotificationBindings, NotificationKinds, UserNotification};
 
 use super::activities::{self, Activity, BLUE};
-use super::{Provider, now_ms};
+use super::{Provider, focus, now_ms};
 use crate::hub::Hub;
 
 pub const ID: &str = "notifications";
@@ -188,15 +188,20 @@ fn run(ctx: Arc<Ctx>) {
             .filter(|n| n.Id().is_ok_and(|id| !known.contains(&id)))
             .collect();
         arrived.sort_by_key(|n| n.CreationTime().map(|t| t.ticks()).unwrap_or(0));
-        let skip = arrived.len().saturating_sub(MAX_BURST);
         for n in &arrived {
             if let Ok(id) = n.Id() {
                 known.insert(id);
             }
         }
-        for n in arrived.into_iter().skip(skip) {
-            if let Some(item) = read_item(n, &mut logos) {
-                show(&ctx, item);
+        let mut items: Vec<Item> = arrived
+            .into_iter()
+            .filter_map(|n| read_item(n, &mut logos))
+            .collect();
+        if !items.is_empty() {
+            // Counts them all, also those a burst leaves out below.
+            let held = focus::hold_back(items.len() as u32);
+            for item in items.split_off(items.len().saturating_sub(MAX_BURST)) {
+                show(&ctx, item, held);
             }
         }
 
@@ -324,7 +329,8 @@ fn read_item(n: &UserNotification, logos: &mut HashMap<String, Option<String>>) 
     })
 }
 
-fn show(ctx: &Ctx, item: Item) {
+/// `held`: during a focus session it only goes to the history.
+fn show(ctx: &Ctx, item: Item, held: bool) {
     {
         let mut state = ctx.state.lock().unwrap();
         state.items.insert(0, item.clone());
@@ -332,6 +338,9 @@ fn show(ctx: &Ctx, item: Item) {
     }
     ctx.publish();
 
+    if held {
+        return;
+    }
     let Some(activities) = activities::handle() else {
         return;
     };

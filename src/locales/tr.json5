@@ -331,6 +331,66 @@
     },
   },
 
+  // Timer module (its button and panel words are shared with Focus)
+  timer: {
+    title: "Zamanlayıcı",
+    set: "Zamanlayıcı kur",
+    // Field for a length that isn't in the list
+    custom: "Başka bir süre (dakika)",
+    minutesUnit: "dk",
+    startCustom: "Başlat",
+    // {name}: "Zamanlayıcı", "Odaklanma" or "Mola"
+    paused: "{name} duraklatıldı",
+    pause: "Duraklat",
+    resume: "Devam et",
+    stop: "Bitir",
+    restart: "Yeniden başlat",
+    ok: "Tamam",
+    done: "Süre doldu",
+    // {time}: the timer's length, e.g. "10 dk."
+    doneDesc: "Zamanlayıcı bitti: {time}",
+    sound: {
+      label: "Süre dolunca ses çal",
+      desc: "Ada gizliyken bile çalar.",
+    },
+  },
+
+  // Focus module
+  focus: {
+    title: "Odaklanma",
+    break: "Mola",
+    set: "Veya şu kadar odaklan",
+    // {time}: e.g. "25 dk."
+    start: "Odaklan: {time}",
+    startBreak: "Mola: {time}",
+    holding: "Bildirimler bekletiliyor",
+    // {n}: notifications held back so far
+    holdingCount: "Bekletilen bildirim: {n}",
+    done: "Odaklanma bitti",
+    doneDesc: "Biraz mola verelim mi?",
+    // Notifications held back during the session
+    heldOne: "1 bildirim bekletildi",
+    heldMany: "{n} bildirim bekletildi",
+    breakDone: "Mola bitti",
+    breakDoneDesc: "Yeniden odaklanalım mı?",
+    minutes: {
+      label: "Odaklanma süresi",
+      desc: "Odaklan'a bastığınızda veya kısayolu kullandığınızda oturumun ne kadar süreceği.",
+    },
+    breakMinutes: {
+      label: "Mola süresi",
+      desc: "Bir molanın ne kadar süreceği.",
+    },
+    hold: {
+      label: "Odaklanırken bildirimleri beklet",
+      desc: "Yeni bildirimler doğrudan listeye gider ve hiçbir şey adayı kendi başına açmaz. Zamanlayıcılarınız ve hatırlatıcılarınız yine görünür.",
+    },
+    sound: {
+      label: "Bitince ses çal",
+      desc: "Odaklanma veya mola bittiğinde. Ada gizliyken bile çalar.",
+    },
+  },
+
   hydration: {
     title: "Su içme hatırlatıcısı",
     reminder: "Su içme zamanı",
@@ -377,6 +437,80 @@
       label: "Erteleme süresi",
       desc: "Ertele seçildikten sonra ne kadar bekleneceği.",
       action: "Ertele",
+    },
+  },
+
+  // Reminders module
+  reminders: {
+    title: "Hatırlatıcılar",
+    placeholder: "Bana hatırlat…",
+    empty: "Hatırlatıcı yok",
+    add: "Hatırlatıcı ekle",
+    edit: "Düzenle",
+    remove: "Sil",
+    save: "Kaydet",
+    cancel: "Vazgeç",
+    done: "Tamam",
+    // {n}: how many other reminders are waiting for an answer
+    more: "+{n} tane daha",
+    minutes: "{n} dk",
+    date: "Tarih",
+    time: "Saat",
+    past: "Bu saat geçti. Daha ileri bir saat seçin.",
+    badTime: "Tarihi ve saati eksiksiz girin.",
+    failed: "Kaydedilemedi. Tekrar deneyin.",
+    // Quick choices of when to be reminded
+    when: {
+      in10: "10 dk",
+      in30: "30 dk",
+      in60: "1 sa",
+      tomorrow: "Yarın 9:00",
+      custom: "Saat seç",
+    },
+    snooze: {
+      label: "Erteleme süresi",
+      desc: "Ertele seçildikten sonra ne kadar bekleneceği.",
+      action: "Ertele",
+      for: "{n} dk sonra tekrar hatırlat",
+    },
+    sound: {
+      label: "Ses çal",
+      desc: "Ada gizliyken bile hatırlatma zamanı gelince ses çalar.",
+    },
+  },
+
+  // Tasks module
+  tasks: {
+    title: "Görevler",
+    placeholder: "Görev ekle…",
+    empty: "Yapılacak bir şey yok",
+    add: "Görev ekle",
+    edit: "Düzenle",
+    remove: "Sil",
+    save: "Kaydet",
+    cancel: "Vazgeç",
+    completed: "Tamamlananlar",
+    clearDone: "Tamamlananları temizle",
+    today: "Bugün",
+    tomorrow: "Yarın",
+    nextWeek: "Haftaya",
+    date: "Son tarih",
+    clearDate: "Tarihi kaldır",
+    badDate: "Tarihi eksiksiz girin veya kaldırın.",
+    failed: "Kaydedilemedi. Tekrar deneyin.",
+    // {date}: the day it was due
+    overdue: "Gecikti: {date}",
+    // Tooltip of a day in the clock's calendar
+    dueOn: "Bu güne ait görev: {n}",
+    priority: {
+      label: "Öncelik",
+      change: "Önceliği değiştir",
+      // {priority}: one of the names below
+      is: "Öncelik: {priority}",
+      none: "Yok",
+      low: "Düşük",
+      medium: "Orta",
+      high: "Yüksek",
     },
   },
 
@@ -801,6 +935,7 @@
     label: "Klavye kısayolu",
     ask: "Claude'a Sor'u aç",
     find: "Ekranda bul'u aç",
+    focusToggle: "Odaklanmayı başlat, duraklat veya sürdür",
     desc: "Her yerden çalışır. Tıklayın ve yeni tuşlara basın; Esc iptal eder.",
     press: "Tuşlara basın…",
     off: "Kapalı",
