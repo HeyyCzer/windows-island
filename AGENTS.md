@@ -34,6 +34,7 @@ Don't silence a lint rule to make it pass. If a rule really doesn't apply, use a
 * When a module is turned off (`module.<id>.enabled`), ALL of its background work must stop: every thread, poll, connection and network request, not only the main loop.
 * Automatic retries must stop on errors that only the user can fix (wrong credentials, revoked access) until something changes, and back off on temporary ones (no network). Never retry at a fixed short interval forever.
 * Features MUST fit the current privacy policy (`docs/privacy/index.md`). PRs that use an online service, store a secret or read personal data it doesn't cover will be declined.
+* When you add or move a setting, follow `.claude/skills/settings-ux/SKILL.md` (any agent, not only Claude): keep an option next to the one it depends on, and suggest a reorganization when a settings page is getting messy.
 * You should not update the README.md file with new features. The repo owner will update the README.md file when they think it's necessary.
   * You can suggest changes to the README.md file, but it's not recommended.
 
