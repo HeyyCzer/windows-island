@@ -271,8 +271,9 @@ export const ISLAND_HIDDEN_KEY = "island.hidden";
  * - `dynamic`: hangs from the top edge with concave "ears", like the notch.
  * - `windows`: a floating pill with rounded corners, a tab bar at the bottom,
  *   a clock at rest and an optional gradient rim (Windows Island's look).
+ * - `pixel`: that same pill as indie-game pixel art, in translucent glass.
  */
-export type IslandStyle = "dynamic" | "windows";
+export type IslandStyle = "dynamic" | "windows" | "pixel";
 
 export const appearanceSettings = {
 	style: {
