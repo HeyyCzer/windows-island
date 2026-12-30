@@ -8,8 +8,8 @@
 //! stays until it is removed (a download, a build…).
 
 mod api;
-mod battery;
-mod bluetooth;
+pub mod battery;
+pub mod bluetooth;
 mod volume;
 
 use std::collections::HashMap;

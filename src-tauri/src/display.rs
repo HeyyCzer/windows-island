@@ -292,9 +292,17 @@ struct DisplayName {
     path: Option<String>,
 }
 
-fn from_wide(s: &[u16]) -> String {
+pub fn from_wide(s: &[u16]) -> String {
     let len = s.iter().position(|&c| c == 0).unwrap_or(s.len());
     String::from_utf16_lossy(&s[..len])
+}
+
+/// The model of the monitor on a display (`\\.\DISPLAY1`), when it tells.
+pub fn friendly_name(gdi: &str) -> Option<String> {
+    display_names()
+        .into_iter()
+        .find(|n| n.gdi == gdi)?
+        .friendly
 }
 
 /// Model names and device paths of the active displays.
