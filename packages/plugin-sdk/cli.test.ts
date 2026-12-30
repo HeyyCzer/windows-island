@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import schema from "./plugin.schema.json";
 
 const root = mkdtempSync(join(tmpdir(), "island-plugin-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -26,9 +27,23 @@ function validate(permission: string) {
 	return { ok: run.exitCode === 0, output: run.stdout.toString() + run.stderr.toString() };
 }
 
+/** The `pipe:` permissions the app accepts, read from its source so the SDK can't fall behind. */
+function appPipes() {
+	const source = readFileSync(join(import.meta.dir, "../../src-tauri/src/plugins/permissions.rs"), "utf8");
+	const list = source.match(/const PIPES: [^=]+= &\[(.*?)\];/s)?.[1] ?? "";
+	return [...list.matchAll(/"([^"]+)"/g)].map(([, name]) => `pipe:${name}`);
+}
+
 describe("pipe permissions", () => {
 	test("accepts the pipes the app lets plugins open", () => {
-		expect(validate("pipe:discord-ipc")).toMatchObject({ ok: true });
+		const pipes = appPipes();
+		expect(pipes).toContain("pipe:discord-ipc");
+		for (const permission of pipes) expect(validate(permission)).toMatchObject({ ok: true });
+	});
+
+	test("lists the same pipes in the schema", () => {
+		const listed = schema.properties.permissions.items.anyOf.flatMap((rule) => rule.enum ?? []);
+		expect(listed.filter((permission) => permission.startsWith("pipe:"))).toEqual(appPipes());
 	});
 
 	test("refuses any other pipe", () => {
