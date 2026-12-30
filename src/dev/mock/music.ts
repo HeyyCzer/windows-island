@@ -113,6 +113,8 @@ export const music = defineMock({
 					...s,
 					[key]: { level: level ?? s[key].level, muted: muted ?? s[key].muted },
 				}));
+				// The backend announces the computer's volume whoever changes it, this slider included.
+				if (target === "system") showVolume(state.get().volume.level);
 			},
 		},
 	},
