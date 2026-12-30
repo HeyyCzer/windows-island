@@ -15,6 +15,7 @@
 		"app:build:nsis": "bun --env-file=.env run tauri build --bundles nsis",
 		"app:build:local": "tauri build --config src-tauri/tauri.nosign.conf.json",
 		"package:store": "pwsh -NoProfile -File scripts/package-msix.ps1",
+		"sweep": "bun scripts/sweep-target.ts",
 		"v": "bun pm version",
 		"beta": "bun pm version prerelease --preid beta",
 		"beta:minor": "bun pm version preminor --preid beta",
