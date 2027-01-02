@@ -63,9 +63,63 @@ fn language_servers(exe: &Path) -> Vec<u32> {
         .collect()
 }
 
-/// Ports and CSRF tokens of these language servers (read from their command lines).
-#[cfg(windows)]
+/// What Antigravity 2.34+ writes to `hub_<port>.json` when its language server starts.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct HubFile {
+    pid: u32,
+    http_port: u16,
+    csrf_token: String,
+}
+
+/// The server a hub file describes, with its process id. `None` when that process isn't one
+/// of these language servers: files of earlier runs stay in the folder.
+fn parse_hub_file(text: &str, pids: &[u32]) -> Option<(u32, LocalServer)> {
+    let hub: HubFile = serde_json::from_str(text).ok()?;
+    (pids.contains(&hub.pid) && hub.http_port > 0 && !hub.csrf_token.is_empty()).then_some((
+        hub.pid,
+        LocalServer {
+            port: hub.http_port,
+            csrf: hub.csrf_token,
+        },
+    ))
+}
+
+/// These language servers' hub files, in `~/.gemini/antigravity/daemon`.
+fn hub_servers(pids: &[u32]) -> Vec<(u32, LocalServer)> {
+    let Some(home) = std::env::var_os("USERPROFILE").filter(|_| !pids.is_empty()) else {
+        return vec![];
+    };
+    let dir = PathBuf::from(home).join(".gemini/antigravity/daemon");
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return vec![];
+    };
+    entries
+        .flatten()
+        .filter(|e| {
+            let name = e.file_name().to_string_lossy().to_lowercase();
+            name.starts_with("hub_") && name.ends_with(".json")
+        })
+        .filter_map(|e| parse_hub_file(&std::fs::read_to_string(e.path()).ok()?, pids))
+        .collect()
+}
+
+/// Ports and CSRF tokens of these language servers: from their hub files, else (before
+/// Antigravity 2.34) from their command lines.
 fn discover(pids: &[u32]) -> Vec<LocalServer> {
+    let hubs = hub_servers(pids);
+    let without_hub: Vec<u32> = pids
+        .iter()
+        .copied()
+        .filter(|pid| hubs.iter().all(|(hub, _)| hub != pid))
+        .collect();
+    let mut servers: Vec<LocalServer> = hubs.into_iter().map(|(_, server)| server).collect();
+    servers.extend(command_line_servers(&without_hub));
+    servers
+}
+
+#[cfg(windows)]
+fn command_line_servers(pids: &[u32]) -> Vec<LocalServer> {
     use std::io::Read;
     use std::os::windows::process::CommandExt;
     use std::process::{Command, Stdio};
@@ -124,7 +178,7 @@ fn discover(pids: &[u32]) -> Vec<LocalServer> {
 }
 
 #[cfg(not(windows))]
-fn discover(_pids: &[u32]) -> Vec<LocalServer> {
+fn command_line_servers(_pids: &[u32]) -> Vec<LocalServer> {
     vec![]
 }
 
@@ -289,6 +343,27 @@ impl Provider for AntigravityProvider {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_hub_file_of_a_running_server() {
+        // Antigravity 2.43.1: no `--csrf_token` in the command line, and no HTTPS port.
+        let file = r#"{"pid":26372,"httpsPort":0,"httpPort":61783,"lsVersion":"2.43.1","csrfToken":"token","subclientType":"hub"}"#;
+        let (pid, server) = parse_hub_file(file, &[1, 26372]).unwrap();
+        assert_eq!(pid, 26372);
+        assert_eq!(server.port, 61783);
+        assert_eq!(server.csrf, "token");
+    }
+
+    #[test]
+    fn skips_stale_and_unusable_hub_files() {
+        let stale = r#"{"pid":7,"httpPort":61783,"csrfToken":"token"}"#;
+        assert!(parse_hub_file(stale, &[26372]).is_none());
+        let no_port = r#"{"pid":7,"httpPort":0,"csrfToken":"token"}"#;
+        assert!(parse_hub_file(no_port, &[7]).is_none());
+        let no_token = r#"{"pid":7,"httpPort":61783,"csrfToken":""}"#;
+        assert!(parse_hub_file(no_token, &[7]).is_none());
+        assert!(parse_hub_file("{", &[7]).is_none());
+    }
 
     #[test]
     fn reads_remaining_fractions_and_reset_dates() {
